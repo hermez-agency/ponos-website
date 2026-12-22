@@ -55,3 +55,26 @@ immatriculation (SIREN/RCS)** : elles manquent donc aussi ici, et sont demandée
      l'instance ;
    - aucun autre site ni partage de données configuré sur cette instance qui
      contredirait « ni cédées, ni croisées ».
+
+## Liste d'attente de Ponos Chat (PON-847, 22/12/2026)
+
+La section « Liste d'attente de Ponos Chat » / « Ponos Chat waiting list », et ce que le
+résumé, la mesure d'audience et les droits en disent.
+
+| Ce que dit la politique | D'où cela vient |
+| --- | --- |
+| Un formulaire et une liste distincts de la newsletter | `CHAT_WAITLIST` dans `scripts/website/showcase.py`, sans adresse commune avec `NEWSLETTER` (un test le garde). Les deux formulaires, relus en ligne le 22/12/2026, s'appellent « Ponos Chat — Waitlist (EN) » et « Ponos Chat — Liste d'attente (FR) ». La liste où chacun range l'adresse se règle dans Brevo : pas relue ce jour-là. |
+| L'adresse, et la réponse facultative « Utilises-tu déjà Ponos ? » | Les champs `EMAIL` et `PONOS_USER` (1 : oui, 2 : non) du formulaire de `/chat/`, présents aussi dans ceux de Brevo ; aucune réponse n'est cochée d'avance. |
+| Umami compte si l'inscription a abouti, jamais l'adresse ni la réponse | `public/newsletter.js` : `chat-waitlist-signup` ne porte que `result` ; vérifié dans Chrome, réponse de Brevo simulée. |
+| Double confirmation, dates d'inscription et de confirmation | Réglage du formulaire dans Brevo, noté dans le commentaire de `CHAT_WAITLIST` à sa création ; à relire dans Brevo (ci-dessous). |
+| Ouvertures et clics enregistrés pour chaque e-mail | Repris de la section « Newsletter », même compte Brevo ; pas vérifié à part pour cette liste. |
+| Brevo détient la liste | Les formulaires sont servis par `sibforms.com`, le domaine de formulaires de Brevo ; le reste renvoie à la section « Newsletter ». |
+| 24 mois au plus | **Aucune source : une proposition de rédaction**, que rien n'applique, ni ce dépôt ni un réglage connu de Brevo. |
+
+À confirmer par Salvador avant la fusion :
+
+1. La durée : garder 24 mois au plus, ou en choisir une autre, dans les deux langues. La
+   promesse demande un geste : effacer de Brevo les inscrits de plus de 24 mois, et toute la
+   liste une fois l'ouverture annoncée ou le projet abandonné. Personne n'en est chargé.
+2. Dans Brevo, pour les deux formulaires : la double confirmation activée, la bonne liste
+   au bout, et le suivi des ouvertures et des clics tel que la politique le décrit.
