@@ -1,0 +1,40 @@
+# Ce qui protège une pull request du site : lint, types, build, tests et liens. Un seul job,
+# sous les deux minutes — le Chrome des runners GitHub sert aux mesures sur téléphone, rien
+# n'est téléchargé pour lui.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Ponos est public : le jeton du workflow suffit à le cloner, aucun secret entre les deux.
+      - uses: actions/checkout@v7
+        with:
+          repository: hermez-agency/ponos
+          path: .ponos-source
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: python3 scripts/build_blog.py --offline
+      - run: uv run pytest
+      # Le build des tests est le même : les liens se lisent sur ces pages.
+      - run: python3 scripts/check-links.py

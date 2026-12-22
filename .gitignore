@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+# Built by scripts/build_blog.py, published by .github/workflows/pages.yml.
+dist/
+# The clone of Ponos the build reads, when PONOS_SOURCE names no other.
+.ponos-source/

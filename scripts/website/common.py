@@ -25,7 +25,9 @@ from pathlib import Path
 from website.source import ROOT
 
 INSTALL_COMMAND = "curl -LsSf https://the-ponos.app/install | sh"
-DOCS = ROOT / "docs"
+# Ce qui s'écrit à la main et se sert tel quel, et le site construit, qui n'est pas commité.
+PUBLIC = ROOT / "public"
+DOCS = ROOT / "dist"
 SITE = "https://the-ponos.app"
 LANGS = ("en", "fr")
 # L'accueil, lui, se lit en plus de langues que le reste du site : HOME_LANGS, plus bas.
@@ -59,7 +61,7 @@ MONTHS = {
 }
 
 # L'adresse de chaque page légale, par langue : le nom du fichier source, et le lien
-# que les pieds de page de l'accueil (home/index.html) et de docs/404.html écrivent.
+# que les pieds de page de l'accueil (home/index.html) et de public/404.html écrivent.
 LEGAL_PAGES = {
     "en": {"legal": "legal", "privacy": "privacy"},
     "fr": {"legal": "mentions-legales", "privacy": "confidentialite"},
@@ -587,7 +589,7 @@ def _resources(lang: str) -> list[tuple[str, str, str]]:
 # vers la section `#install` de l'accueil. Ses liens sont écrits comme ceux du gabarit de
 # l'accueil (relatifs, vus de la racine anglaise) : chaque lecteur les place ensuite chez
 # lui, l'accueil par `_home_link`, les autres pages par `_inner_link`. Son style et son
-# comportement sont `docs/nav.css` et `docs/nav.js`, que toutes les pages chargent.
+# comportement sont `public/nav.css` et `public/nav.js`, que toutes les pages chargent.
 
 # La clé du nom de chaque entrée, pour les langues qui n'ont que l'accueil : la phrase
 # anglaise y est la clé de `home/<code>.json`, comme pour le reste de cette page.
@@ -902,7 +904,7 @@ PRODUCT = ROOT / "product" / "content"
 GUIDES = ROOT / "guides" / "content"
 QUESTIONS = ROOT / "help" / "questions"
 FILM = re.compile(r"^\{\{film ([a-z0-9-]+) \| (.+?) \| (.+?)\}\}$", flags=re.M)
-# La rubrique, son dossier sous docs/ (et dans l'adresse), et où vit sa page d'index.
+# La rubrique, son dossier sur le site (et dans l'adresse), et où vit sa page d'index.
 SECTIONS = {
     "product": (PRODUCT, "product/", "product/"),
     "guides": (GUIDES, "guides/", "guides/"),
@@ -1167,7 +1169,7 @@ HOME = ROOT / "home"
 
 @dataclass(frozen=True)
 class HomeLang:
-    folder: str  # sous docs/, et dans l'adresse
+    folder: str  # sur le site, et dans l'adresse
     name: str  # dans sa propre langue, pour le sélecteur
     short: str  # le bouton du sélecteur
 

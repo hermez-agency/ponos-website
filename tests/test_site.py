@@ -10,9 +10,9 @@ and no text that is read under 14 pixels.
 A link inside a sentence is not a target of its own (WCAG 2.5.8 exempts it
 too): its height is the line's, and the sentence is what the eye follows.
 Everything else — the nav, the menu, the buttons, the lists of links, the
-footer — is measured. The cases need the `browser` extra and its Chromium,
-which the CI's quality job installs; elsewhere they say why they are skipped.
-Nothing leaves the machine: the page is served from `docs/` on a loopback
+footer — is measured. The cases need Playwright and its Chromium,
+or the machine's Chrome (`browser()`); without either they say why they are skipped.
+Nothing leaves the machine: the page is served from `dist/` on a loopback
 port, and every request elsewhere — the font, Umami — is refused.
 """
 
@@ -25,7 +25,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from support import ROOT, Skip, case
+import pytest
+from paths import DIST
 
 WIDTH, HEIGHT = 375, 812
 TARGET = 44
@@ -117,10 +118,24 @@ class _Server(http.server.ThreadingHTTPServer):
         pass  # a film the browser stops fetching halfway: not the page's fault
 
 
+def launch(playwright: Any, **options: Any) -> Any:
+    """Playwright's Chromium, or else the machine's Chrome: a CI runner has one already,
+    and downloading a second browser is half the time of the run."""
+    from playwright.sync_api import Error
+
+    try:
+        return playwright.chromium.launch(channel="chrome", **options)
+    except Error:
+        try:
+            return playwright.chromium.launch(**options)
+        except Error as error:
+            pytest.skip(f"no browser to open the site in: {error.message.splitlines()[0]}")
+
+
 @contextmanager
 def _served() -> Iterator[str]:
-    """`docs/` on a loopback port, as Pages serves it."""
-    handler = functools.partial(_Quiet, directory=str(ROOT / "docs"))
+    """`dist/` on a loopback port, as Pages serves it."""
+    handler = functools.partial(_Quiet, directory=str(DIST))
     server = _Server(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -134,10 +149,6 @@ def _served() -> Iterator[str]:
 
 def measure(path: str) -> dict[str, dict[str, Any]]:
     """What the phone meets on `path`: the page, every answer of the FAQ open, then the menu."""
-    from ponos import browser
-
-    if why := browser.missing():
-        raise Skip(f"no browser to measure the site in: {why}")
     from playwright.sync_api import Route, sync_playwright
 
     def local_only(route: Route) -> None:
@@ -147,7 +158,7 @@ def measure(path: str) -> dict[str, dict[str, Any]]:
             route.abort()
 
     with _served() as origin, sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
+        chromium = launch(playwright)
         try:
             page = chromium.new_page(
                 viewport={"width": WIDTH, "height": HEIGHT},
@@ -184,28 +195,23 @@ def _assert_fits(path: str) -> None:
             assert not seen[kind], f"{path}, {where}, {what}:\n  " + "\n  ".join(seen[kind])
 
 
-@case
-def the_english_home_fits_a_thumb_on_a_phone() -> None:
+def test_the_english_home_fits_a_thumb_on_a_phone() -> None:
     _assert_fits("index.html")
 
 
-@case
-def the_french_home_fits_a_thumb_on_a_phone() -> None:
+def test_the_french_home_fits_a_thumb_on_a_phone() -> None:
     _assert_fits("fr/index.html")
 
 
-@case
-def the_german_home_fits_a_thumb_on_a_phone() -> None:
+def test_the_german_home_fits_a_thumb_on_a_phone() -> None:
     _assert_fits("de/index.html")
 
 
-@case
-def the_spanish_home_fits_a_thumb_on_a_phone() -> None:
+def test_the_spanish_home_fits_a_thumb_on_a_phone() -> None:
     _assert_fits("es/index.html")
 
 
-@case
-def the_brazilian_home_fits_a_thumb_on_a_phone() -> None:
+def test_the_brazilian_home_fits_a_thumb_on_a_phone() -> None:
     _assert_fits("pt-br/index.html")
 
 
@@ -221,20 +227,15 @@ OVERFLOW = """
 """
 
 
-@case
-def the_menu_never_reaches_past_the_screen() -> None:
+def test_the_menu_never_reaches_past_the_screen() -> None:
     """The header of every landing, and of an inner page, from the phone to the wide screen,
     in both themes: it folds into its button before a row runs out of room."""
-    from ponos import browser
-
-    if why := browser.missing():
-        raise Skip(f"no browser to measure the site in: {why}")
     from playwright.sync_api import sync_playwright
 
     pages = ["", "fr/", "de/", "es/", "pt-br/", "compare/", "fr/compare/"]
     found: list[str] = []
     with _served() as origin, sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
+        chromium = launch(playwright)
         try:
             for theme in ("light", "dark"):
                 context = chromium.new_context()
@@ -263,14 +264,10 @@ def the_menu_never_reaches_past_the_screen() -> None:
 
 def landing_for(languages: list[str], kept: str | None = None) -> str:
     """Where `/` leaves a browser that asks for `languages` — or whose visitor chose `kept`."""
-    from ponos import browser
-
-    if why := browser.missing():
-        raise Skip(f"no browser to open the site in: {why}")
     from playwright.sync_api import sync_playwright
 
     with _served() as origin, sync_playwright() as playwright:
-        chromium = playwright.chromium.launch(args=[f"--lang={languages[0]}"])
+        chromium = launch(playwright, args=[f"--lang={languages[0]}"])
         try:
             context = chromium.new_context(
                 locale=languages[0], extra_http_headers={"Accept-Language": ",".join(languages)}
@@ -291,13 +288,12 @@ def landing_for(languages: list[str], kept: str | None = None) -> str:
                 )
             page.goto(f"{origin}/", wait_until="load")
             page.wait_for_load_state("load")
-            return page.url[len(origin) :]
+            return str(page.url)[len(origin) :]
         finally:
             chromium.close()
 
 
-@case
-def the_root_sends_each_browser_to_its_language_and_keeps_the_visitors_choice() -> None:
+def test_the_root_sends_each_browser_to_its_language_and_keeps_the_visitors_choice() -> None:
     """A German browser lands on /de/, a Portuguese one — from Portugal too — on /pt-br/.
 
     An English one, or one in a language the site does not speak, stays on `/`;

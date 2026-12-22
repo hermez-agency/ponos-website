@@ -1,0 +1,41 @@
+# The site's tooling only: the build itself is standard library (`python3 scripts/build_blog.py`).
+[project]
+name = "ponos-website"
+version = "0.0.0"
+description = "the-ponos.app, the site of Ponos."
+license = "MIT"
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.0",
+    "playwright>=1.64.1",
+    "pytest>=8.4",
+    "ruff>=0.13",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# `scripts` for `build_blog` and `website`, `tests` for `paths`.
+pythonpath = ["scripts", "tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+# The clone of Ponos is not ours to lint.
+extend-exclude = [".ponos-source"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "B", "I", "UP", "SIM", "BLE"]
+ignore = ["SIM105", "SIM102"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = ["scripts", "tests"]
+files = ["scripts", "tests"]
+strict = true
+warn_unused_configs = true

@@ -9,9 +9,9 @@ jetons de couleur, les captures — y est posé par `scripts/build_blog.py` d'ap
 
 Le rendu reprend `site/src/ui/article.tsx` de Brand Assets (colonne de lecture,
 en-tête, figure large, citation, encadré, pied, carte d'article) en classes
-écrites à la main dans `docs/blog/blog.css` : le site n'est pas en React, et
+écrites à la main dans `public/blog/blog.css` : le site n'est pas en React, et
 n'a pas de build à qui confier Tailwind. Rien ici ne nomme une couleur ; tout
-vient de `docs/tokens.css`.
+vient de `tokens.css`.
 
 Les mentions légales et la politique de confidentialité passent par le même
 build (`blog/legal/<lang>/<slug>.md`, servies à `/<slug>/` et `/fr/<slug>/`) :
@@ -109,7 +109,7 @@ ILLUSTRATION_RASTERS = (
 # La lettre des nouveautés : un formulaire Brevo par langue (Contacts › Formulaires,
 # « Ponos — News (EN) » et « Ponos — Nouveautés (FR) »), chacun dans sa liste, en double
 # confirmation. Le site poste au formulaire « HTML simple » de Brevo : `EMAIL`, le piège à
-# robots `email_address_check`, laissé vide, et `locale`. `docs/newsletter.js` l'envoie
+# robots `email_address_check`, laissé vide, et `locale`. `public/newsletter.js` l'envoie
 # sans quitter la page (`?isAjax=1`, que Brevo permet depuis the-ponos.app) ; sans script,
 # le navigateur le poste lui-même et Brevo répond par sa page. Les accueils en d'autres
 # langues prennent la lettre anglaise : il n'y en a que deux.
@@ -241,7 +241,7 @@ def load_legal() -> dict[str, list[Article]]:
 
 @dataclass
 class Illustration:
-    """Le SVG d'un article (source, dans `blog/illustrations/`) et ses rasters (dans `docs/`)."""
+    """Le SVG d'un article (source, dans `blog/illustrations/`) et ses rasters (dans `public/`)."""
 
     file: str
     alt: str
@@ -286,7 +286,7 @@ def load_illustrations(found: dict[str, list[Article]]) -> dict[str, Illustratio
             if not (ILLUSTRATIONS / f"{ill.file}.svg").is_file():
                 problems.append(f"{key}: blog/illustrations/{ill.file}.svg manque")
             problems += [
-                f"{key}: docs/blog/illustrations/{ill.file}-{suffix} manque"
+                f"{key}: public/blog/illustrations/{ill.file}-{suffix} manque"
                 for suffix in ILLUSTRATION_RASTERS
                 if not (ILLUSTRATIONS_OUT / f"{ill.file}-{suffix}").is_file()
             ]
@@ -666,7 +666,7 @@ def _newsletter(lang: str) -> str:
     la lettre des nouveautés (Brevo, `NEWSLETTER`), le flux Atom et GitHub Discussions.
 
     Le même bloc que celui écrit en bas des accueils (`home/index.html`, `#newsletter`),
-    et le même script, `docs/newsletter.js`, qui l'envoie et compte `newsletter-signup`.
+    et le même script, `public/newsletter.js`, qui l'envoie et compte `newsletter-signup`.
     """
     w = WORDS[lang]
     more = w["news_more"].format(
@@ -1379,10 +1379,10 @@ def help_page(page: Help) -> str:
 # rubrique), écrit comme un cas d'usage.
 #
 # Ses images sont des lignes à elles seules, que le build remplace : `{{shot <dossier>/<nom>
-# | <alt> | <légende>}}`, une capture de la console (celle de `docs/<dossier>/media/<nom>-
+# | <alt> | <légende>}}`, une capture de la console (celle de `public/<dossier>/media/<nom>-
 # <lang>-<thème>.webp`), et `{{film <nom> | <alt> | <légende>}}`, un geste filmé — la vidéo
 # en boucle, sans son, son GIF pour un navigateur qui ne la joue pas et son affiche pour
-# qui ne veut pas de mouvement (`docs/product/media/<nom>-<lang>-<thème>.mp4`, ou
+# qui ne veut pas de mouvement (`public/product/media/<nom>-<lang>-<thème>.mp4`, ou
 # `<nom>-<thème>.mp4` pour le terminal, qui ne parle qu'anglais). Toutes viennent de
 # `scripts/shoot-product.mjs`, sur le tableau de démonstration de `scripts/demo.py` ; une
 # image qui manque arrête le build, et une page produit en montre au moins trois et un

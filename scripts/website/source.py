@@ -1,11 +1,12 @@
 """Ce que Ponos fournit à son site, lu dans `site.toml` et nulle part ailleurs.
 
-Le site va vivre dans un autre dépôt, et construire ses pages depuis un clone de Ponos.
+Le site a son dépôt, et construit ses pages depuis un clone de Ponos.
 Un chemin de Ponos écrit dans le générateur serait alors un accord entre deux dépôts que
 rien ne dit : un fichier déplacé ici casserait le site là-bas. `site.toml` est cet accord,
 du côté de Ponos, qui peut donc ranger ses fichiers comme il veut tant qu'il le tient.
 
-`PONOS_SOURCE` dit où est le clone. Sans elle, c'est ce dépôt-ci, où les deux vivent encore.
+`PONOS_SOURCE` dit où est le clone. Sans elle, c'est `.ponos-source/`, à la racine, ignoré
+par git.
 """
 
 from __future__ import annotations
@@ -17,10 +18,10 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-# Le site : ses sources à la racine, ses pages sous docs/.
+# Le site : ses sources à la racine, ses pages sous dist/.
 ROOT = Path(__file__).resolve().parents[2]
 # Le clone de Ponos.
-PONOS = Path(os.environ.get("PONOS_SOURCE") or ROOT).resolve()
+PONOS = Path(os.environ.get("PONOS_SOURCE") or ROOT / ".ponos-source").resolve()
 MANIFEST = PONOS / "site.toml"
 
 
@@ -39,7 +40,10 @@ class Provided:
 def provided() -> Provided:
     """Ce que `site.toml` nomme, chaque chemin vérifié : un clone incomplet arrête le build."""
     if not MANIFEST.is_file():
-        raise SystemExit(f"{MANIFEST} : introuvable — PONOS_SOURCE nomme un clone de Ponos")
+        raise SystemExit(
+            f"{MANIFEST} : introuvable — PONOS_SOURCE nomme un clone de Ponos, ou :\n"
+            "git clone --depth 1 https://github.com/hermez-agency/ponos .ponos-source"
+        )
     data = tomllib.loads(MANIFEST.read_text(encoding="utf-8"))
 
     def at(name: str) -> Path:
@@ -73,7 +77,7 @@ def provided() -> Provided:
 
 
 def published_tokens() -> str:
-    """`docs/tokens.css` : le thème de Brand Assets puis ce que Ponos en construit, en un fichier.
+    """`tokens.css` : le thème de Brand Assets puis ce que Ponos en construit, en un fichier.
 
     Les `@import` de paquets npm (ses polices) n'y sont pas : le site n'a pas de
     `node_modules` où les prendre, et charge ses polices lui-même. `publishedTokens`, dans
@@ -84,12 +88,5 @@ def published_tokens() -> str:
 
 
 def copies(site: Path) -> dict[Path, bytes]:
-    """Les fichiers de Ponos que le site sert tels quels, à leur place sous `site`.
-
-    Ceux qui y sont déjà — des captures encore rangées dans `docs/` — ne sont pas à copier.
-    """
-    return {
-        site / target: (PONOS / name).read_bytes()
-        for name, target in provided().files.items()
-        if PONOS / name != site / target
-    }
+    """Les fichiers de Ponos que le site sert tels quels, à leur place sous `site`."""
+    return {site / target: (PONOS / name).read_bytes() for name, target in provided().files.items()}

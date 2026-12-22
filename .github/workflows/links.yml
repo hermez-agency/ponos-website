@@ -1,0 +1,25 @@
+# Les liens vers les autres sites, une fois par semaine : ils demandent le réseau, et un hôte
+# tombé une heure n'est pas une raison de refuser un commit.
+name: External links
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: hermez-agency/ponos
+          path: .ponos-source
+          persist-credentials: false
+      - run: python3 scripts/build_blog.py --offline
+      - run: python3 scripts/check-links.py --external

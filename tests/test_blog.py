@@ -1,4 +1,4 @@
-"""`scripts/build_blog.py`: the blog is a build that is committed, and it must stay one."""
+"""`scripts/build_blog.py`: what the pages it writes in `dist/` must hold."""
 
 from __future__ import annotations
 
@@ -6,10 +6,6 @@ import contextlib
 import io
 import json
 import re
-import shutil
-import subprocess
-import sys
-import tempfile
 import urllib.error
 import urllib.parse
 from collections.abc import Callable
@@ -18,37 +14,18 @@ from email.message import Message
 from pathlib import Path
 from typing import Any
 
-import build_blog
-from support import ROOT, case
-from website import changelog, common, documentation, showcase, source
-
-from ponos import generated
-from ponos import git as git_module
+from paths import DIST, PONOS, ROOT
+from website import changelog, common, documentation, showcase
 
 
-@case
-def the_committed_blog_is_what_the_articles_give() -> None:
-    """Pages serves `docs/` as it is: an article added without the build is not published.
-
-    `python3 scripts/build_blog.py --check` is the same refusal the pre-commit gesture
-    would be — a new `.md` under `blog/content/` and nothing else to touch.
-    """
-    done = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/build_blog.py"), "--check"],
-        capture_output=True, text=True, check=False,
-    )  # fmt: skip
-    assert done.returncode == 0, done.stderr
-
-
-@case
-def every_article_page_carries_what_a_search_engine_reads() -> None:
+def test_every_article_page_carries_what_a_search_engine_reads() -> None:
     articles = showcase.load()
     assert articles["en"] and articles["fr"], "the first article has no EN + FR pair"
     for lang, items in articles.items():
         for a in items:
-            page = (
-                ROOT / "docs" / common._prefix(lang) / "blog" / a.slug / "index.html"
-            ).read_text(encoding="utf-8")
+            page = (DIST / common._prefix(lang) / "blog" / a.slug / "index.html").read_text(
+                encoding="utf-8"
+            )
             assert f"<title>{common._e(a.title)} — Ponos</title>" in page
             assert f'<link rel="canonical" href="{a.url}">' in page
             assert f'<html lang="{lang}">' in page
@@ -74,12 +51,11 @@ def every_article_page_carries_what_a_search_engine_reads() -> None:
                 )
 
 
-@case
-def the_sitemap_the_feeds_and_llms_txt_list_the_articles() -> None:
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
-    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+def test_the_sitemap_the_feeds_and_llms_txt_list_the_articles() -> None:
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     for lang, items in showcase.load().items():
-        feed = (ROOT / "docs" / common._prefix(lang) / "blog/feed.xml").read_text(encoding="utf-8")
+        feed = (DIST / common._prefix(lang) / "blog/feed.xml").read_text(encoding="utf-8")
         for a in items:
             assert f"<loc>{a.url}</loc>" in sitemap
             assert a.url in feed and a.url in llms
@@ -87,9 +63,8 @@ def the_sitemap_the_feeds_and_llms_txt_list_the_articles() -> None:
         assert f"<loc>{url}</loc>" in sitemap
 
 
-@case
-def the_landing_pages_link_the_blog_in_header_and_footer() -> None:
-    for page, href in (("docs/index.html", "blog/"), ("docs/fr/index.html", "blog/")):
+def test_the_landing_pages_link_the_blog_in_header_and_footer() -> None:
+    for page, href in (("dist/index.html", "blog/"), ("dist/fr/index.html", "blog/")):
         text = (ROOT / page).read_text(encoding="utf-8")
         header, rest = text.split("</header>", 1)
         # Once in the Resources menu, once folded in the phone's.
@@ -115,8 +90,7 @@ def _menu(page: Path, address: str) -> tuple[list[tuple[str, str]], list[str]]:
     return links, anchors
 
 
-@case
-def the_landing_pages_and_the_inner_pages_share_one_menu() -> None:
+def test_the_landing_pages_and_the_inner_pages_share_one_menu() -> None:
     """One header for the whole site: the same entries, and no anchor of the one-page home.
 
     Each landing is compared with an inner page of its language — the English one for
@@ -125,10 +99,10 @@ def the_landing_pages_and_the_inner_pages_share_one_menu() -> None:
     """
     for code, home in common.HOME_LANGS.items():
         address = f"https://the-ponos.app/{home.folder}"
-        landing = ROOT / "docs" / home.folder / "index.html"
+        landing = DIST / home.folder / "index.html"
         lang = code if code in common.LANGS else "en"
         inner_path = f"{common._prefix(lang)}compare/"
-        inner = ROOT / "docs" / inner_path / "index.html"
+        inner = DIST / inner_path / "index.html"
         menu, anchors = _menu(landing, address)
         other, inner_anchors = _menu(inner, f"https://the-ponos.app/{inner_path}")
         # The logo goes back to the top of its own page: it is no entry of the menu.
@@ -143,8 +117,7 @@ def the_landing_pages_and_the_inner_pages_share_one_menu() -> None:
             assert "nav.js" in text, page
 
 
-@case
-def every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> None:
+def test_every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> None:
     """The site measures its visits: the notice and the policy are one click away, everywhere.
 
     The 404 is written by hand, the landing pages, the blog and the legal pages by the
@@ -153,21 +126,18 @@ def every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> None:
     legal = showcase.load_legal()
     for items in legal.values():
         for p in items:
-            page = (ROOT / "docs" / p.path / "index.html").read_text(encoding="utf-8")
+            page = (DIST / p.path / "index.html").read_text(encoding="utf-8")
             assert f'<link rel="canonical" href="{p.url}">' in page
             assert 'hreflang="x-default"' in page and "noindex" not in page
-            assert f"<loc>{p.url}</loc>" in (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+            assert f"<loc>{p.url}</loc>" in (DIST / "sitemap.xml").read_text(encoding="utf-8")
     # The landing pages link relatively, as the rest of their footer does; the others from the root.
     pages: list[tuple[str, Path, bool]] = [
-        ("en", ROOT / "docs/index.html", True),
-        ("fr", ROOT / "docs/fr/index.html", True),
-        ("en", ROOT / "docs/404.html", False),
+        ("en", DIST / "index.html", True),
+        ("fr", DIST / "fr/index.html", True),
+        ("en", DIST / "404.html", False),
+        *[(lang, DIST / common._prefix(lang) / "blog/index.html", False) for lang in common.LANGS],
         *[
-            (lang, ROOT / "docs" / common._prefix(lang) / "blog/index.html", False)
-            for lang in common.LANGS
-        ],
-        *[
-            (a.lang, ROOT / "docs" / a.path / "index.html", False)
+            (a.lang, DIST / a.path / "index.html", False)
             for found in (showcase.load(), legal)
             for kept in found.values()
             for a in kept
@@ -185,8 +155,7 @@ def every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> None:
             )
 
 
-@case
-def every_article_ends_on_the_install_command_the_build_writes() -> None:
+def test_every_article_ends_on_the_install_command_the_build_writes() -> None:
     """The block comes from the build, not from the article: a new one gets it untouched.
 
     After the article and before *Keep reading*: the command with its *Copy* button, the
@@ -195,9 +164,9 @@ def every_article_ends_on_the_install_command_the_build_writes() -> None:
     for lang, items in showcase.load().items():
         film = f'href="/{common._prefix(lang)}#loop" data-umami-event="see-in-action" data-umami-event-place="install"'
         for a in items:
-            page = (
-                ROOT / "docs" / common._prefix(lang) / "blog" / a.slug / "index.html"
-            ).read_text(encoding="utf-8")
+            page = (DIST / common._prefix(lang) / "blog" / a.slug / "index.html").read_text(
+                encoding="utf-8"
+            )
             after = page.split("</article>", 1)[1]
             block = after.split('<section class="wrap more"', 1)[0]
             assert 'id="install"' in block, f"{a.slug} does not end on the install command"
@@ -206,15 +175,13 @@ def every_article_ends_on_the_install_command_the_build_writes() -> None:
             assert f'href="{common.REPOSITORY}"' in block
 
 
-@case
-def markdown_keeps_html_out_of_the_text_and_scripts_out_of_links() -> None:
+def test_markdown_keeps_html_out_of_the_text_and_scripts_out_of_links() -> None:
     assert "<h2" in common.markdown("# T\n")  # the page's h1 is the header's
     html = common.markdown("a & b [x](javascript:alert(1)) `<i>`\n")
     assert "javascript:" not in html and "&lt;i&gt;" in html and "a &amp; b" in html
 
 
-@case
-def every_article_has_an_illustration_the_page_shows_and_shares() -> None:
+def test_every_article_has_an_illustration_the_page_shows_and_shares() -> None:
     """The build refuses a missing illustration; the page inlines the SVG and shares the JPEG."""
     articles = showcase.load()
     ills = showcase.load_illustrations(articles)
@@ -222,9 +189,9 @@ def every_article_has_an_illustration_the_page_shows_and_shares() -> None:
     for lang, items in articles.items():
         for a in items:
             ill = ills[f"{lang}/{a.slug}"]
-            page = (
-                ROOT / "docs" / common._prefix(lang) / "blog" / a.slug / "index.html"
-            ).read_text(encoding="utf-8")
+            page = (DIST / common._prefix(lang) / "blog" / a.slug / "index.html").read_text(
+                encoding="utf-8"
+            )
             assert "<svg" in page and 'data-brand="ponos"' in page
             assert "@media (prefers-color-scheme:dark)" not in page, (
                 "the page's theme is the `.dark` class's"
@@ -236,8 +203,7 @@ def every_article_has_an_illustration_the_page_shows_and_shares() -> None:
             )
 
 
-@case
-def a_declared_illustration_that_is_missing_fails_the_build() -> None:
+def test_a_declared_illustration_that_is_missing_fails_the_build() -> None:
     articles = showcase.load()
     saved = showcase.ILLUSTRATIONS_OUT
     showcase.ILLUSTRATIONS_OUT = ROOT / "nowhere"
@@ -251,51 +217,46 @@ def a_declared_illustration_that_is_missing_fails_the_build() -> None:
         showcase.ILLUSTRATIONS_OUT = saved
 
 
-@case
-def the_blog_index_shares_the_mascot_the_landing_page_shares() -> None:
+def test_the_blog_index_shares_the_mascot_the_landing_page_shares() -> None:
     """A network caches a share card by its URL: a bare `og.png` may still show the old robot.
 
     The landing page bumps `?v=` when the mascot is redrawn; the blog's index, which shares
     the same picture, has to carry the same version, and so does the favicon beside it.
     """
     for prefix in ("", "fr/"):
-        landing = (ROOT / "docs" / prefix / "index.html").read_text(encoding="utf-8")
-        index = (ROOT / "docs" / prefix / "blog" / "index.html").read_text(encoding="utf-8")
+        landing = (DIST / prefix / "index.html").read_text(encoding="utf-8")
+        index = (DIST / prefix / "blog" / "index.html").read_text(encoding="utf-8")
         shared = re.search(r'<meta property="og:image" content="([^"]+)">', landing)
         icon = re.search(r'href="(?:\.\./|/)?(mascot/favicon\.svg[^"]*)"', landing)
-        assert shared and icon, f"docs/{prefix}index.html shares no mascot"
+        assert shared and icon, f"dist/{prefix}index.html shares no mascot"
         assert f'<meta property="og:image" content="{shared[1]}">' in index, prefix or "en"
         assert f'<meta name="twitter:image" content="{shared[1]}">' in index, prefix or "en"
         assert f'href="/{icon[1]}"' in index, prefix or "en"
 
 
-@case
-def each_landing_page_shares_the_scene_in_its_own_language() -> None:
+def test_each_landing_page_shares_the_scene_in_its_own_language() -> None:
     """The share card has its promise drawn in: the French page shares the French one.
 
-    Every card a page names exists, and the scene the landing page and the README
-    show holds still under reduced motion, in both themes, around the head as
+    Every card a page names exists, and the scene the landing page
+    shows holds still under reduced motion, in both themes, around the head as
     `standalone()` draws it.
     """
     for code, home in common.HOME_LANGS.items():
-        page = (ROOT / "docs" / home.folder / "index.html").read_text(encoding="utf-8")
+        page = (DIST / home.folder / "index.html").read_text(encoding="utf-8")
         card = common.share_card(code)
         assert f'<meta property="og:image" content="{card}">' in page, code
         assert f'<meta name="twitter:image" content="{card}">' in page, code
         assert 'src="' in page and "mascot/scene.svg" in page, f"{code}: no scene"
         path = card.removeprefix(f"{common.SITE}/").split("?", 1)[0]
-        assert (ROOT / "docs" / path).is_file(), path
+        assert (DIST / path).is_file(), path
     assert common.share_card("fr") != common.share_card("en")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for name in ("scene.svg", "scene-dark.svg"):
-        scene = (ROOT / "docs" / "mascot" / name).read_text(encoding="utf-8")
+        scene = (DIST / "mascot" / name).read_text(encoding="utf-8")
         assert "prefers-reduced-motion: reduce" in scene, name
         assert 'data-state="success"' in scene, f"{name}: the head is not the robot's"
-        assert f"docs/mascot/{name}" in readme, f"the README shows no {name}"
 
 
-@case
-def every_comparison_is_dated_sourced_and_ends_on_the_install_command() -> None:
+def test_every_comparison_is_dated_sourced_and_ends_on_the_install_command() -> None:
     """A page that compares Ponos with another tool says what it read, where, and when.
 
     Each row of its table names its sources; the page carries the date it was
@@ -303,13 +264,13 @@ def every_comparison_is_dated_sourced_and_ends_on_the_install_command() -> None:
     `FAQPage`), its twin in the other language, and closes on the install command.
     """
     comparisons = showcase.load_comparisons()
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
-    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     slugs = {c.slug for c in comparisons["en"]}
     assert {"index", "timon", "vibe-kanban", "kanban-code", "kittyclaw", "claude-code"} <= slugs
     for lang, items in comparisons.items():
         for c in items:
-            page = (ROOT / "docs" / c.path / "index.html").read_text(encoding="utf-8")
+            page = (DIST / c.path / "index.html").read_text(encoding="utf-8")
             assert f'<html lang="{lang}">' in page
             assert f'<link rel="canonical" href="{c.url}">' in page
             for code in ("en", "fr", "x-default"):
@@ -337,23 +298,20 @@ def every_comparison_is_dated_sourced_and_ends_on_the_install_command() -> None:
             assert "## Sources" in main and ("best choice" in main or "meilleur choix" in main)
 
 
-@case
-def the_landing_pages_and_the_blog_link_the_comparisons() -> None:
-    for page, label in (("docs/index.html", "Compare"), ("docs/fr/index.html", "Comparatifs")):
+def test_the_landing_pages_and_the_blog_link_the_comparisons() -> None:
+    for page, label in (("dist/index.html", "Compare"), ("dist/fr/index.html", "Comparatifs")):
         text = (ROOT / page).read_text(encoding="utf-8")
         assert f'<a href="compare/">{label}</a>' in text.split("</header>", 1)[0]
         assert f'<a href="compare/">{label}</a>' in text
-    blog = (ROOT / "docs/blog/index.html").read_text(encoding="utf-8")
+    blog = (DIST / "blog/index.html").read_text(encoding="utf-8")
     assert 'href="/compare/">Compare</a>' in blog
 
 
-@case
-def a_table_cell_may_hold_an_escaped_pipe() -> None:
+def test_a_table_cell_may_hold_an_escaped_pipe() -> None:
     assert common._cells("| a | `x \\| y` | b |") == ["a", "`x | y`", "b"]
 
 
-@case
-def every_guide_has_its_page_in_the_sitemap_with_what_a_search_engine_reads() -> None:
+def test_every_guide_has_its_page_in_the_sitemap_with_what_a_search_engine_reads() -> None:
     """`guide/*.md` is served under /docs/: one page each, and the guide stays the source.
 
     The landing page used to send its reader to GitHub for every detail — away from the
@@ -361,14 +319,14 @@ def every_guide_has_its_page_in_the_sitemap_with_what_a_search_engine_reads() ->
     built from the file (never copied by hand), in the sitemap, with its canonical, its
     `hreflang` (English only, said so), its breadcrumb and a way back to the file to edit.
     """
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
-    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     pages = documentation.load_guide()
     sources = {page.repo_path for page in pages}
-    for guide in (ROOT / "guide").glob("*.md"):
-        assert guide.relative_to(ROOT).as_posix() in sources, f"{guide.name} has no page"
+    for guide in (PONOS / "guide").glob("*.md"):
+        assert guide.relative_to(PONOS).as_posix() in sources, f"{guide.name} has no page"
     for page in pages:
-        text = (ROOT / "docs" / page.path / "index.html").read_text(encoding="utf-8")
+        text = (DIST / page.path / "index.html").read_text(encoding="utf-8")
         assert f"<loc>{page.url}</loc>" in sitemap and page.url in llms
         assert f'<link rel="canonical" href="{page.url}">' in text
         assert f'<link rel="alternate" hreflang="en" href="{page.url}">' in text
@@ -380,17 +338,16 @@ def every_guide_has_its_page_in_the_sitemap_with_what_a_search_engine_reads() ->
         assert {"BreadcrumbList", "TechArticle"} <= set(data), page.path
         trail = data["BreadcrumbList"]["itemListElement"]
         assert trail[-1]["item"] == page.url and trail[1]["item"] == "https://the-ponos.app/docs/"
-        index = json.loads((ROOT / "docs" / page.path / "search.json").read_text(encoding="utf-8"))
+        index = json.loads((DIST / page.path / "search.json").read_text(encoding="utf-8"))
         assert index["url"] == f"/{page.path}" and index["sections"], page.path
 
 
-@case
-def a_guide_page_keeps_github_s_anchors_and_sends_links_to_the_site() -> None:
+def test_a_guide_page_keeps_github_s_anchors_and_sends_links_to_the_site() -> None:
     page = next(p for p in documentation.load_guide() if p.slug == "safety")
     assert 'id="what-protects-your-code"' in page.body
     renderer = documentation.GuideMarkdown(
         lambda target: documentation._site_href(
-            target, ROOT / "guide/safety.md", {"guide/tickets.md": "/docs/tickets/"}
+            target, PONOS / "guide/safety.md", {"guide/tickets.md": "/docs/tickets/"}
         )
     )
     body = renderer.render(
@@ -406,19 +363,17 @@ def a_guide_page_keeps_github_s_anchors_and_sends_links_to_the_site() -> None:
     assert 'href="https://github.com/hermez-agency/ponos/blob/main/install.sh"' in body
 
 
-@case
-def the_landing_pages_send_the_documentation_to_the_site() -> None:
+def test_the_landing_pages_send_the_documentation_to_the_site() -> None:
     """« Docs », and every link into the guide, stay on the-ponos.app."""
-    for path in ("docs/index.html", "docs/fr/index.html"):
+    for path in ("dist/index.html", "dist/fr/index.html"):
         text = (ROOT / path).read_text(encoding="utf-8")
         assert "ponos#readme" not in text, f"{path}: Docs still opens GitHub"
         assert "blob/main/guide/" not in text and "blob/main/CONTRIBUTING" not in text, path
-    french = (ROOT / "docs/fr/index.html").read_text(encoding="utf-8")
+    french = (DIST / "fr/index.html").read_text(encoding="utf-8")
     assert 'href="../docs/" hreflang="en">Documentation (en anglais)</a>' in french
 
 
-@case
-def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> None:
+def test_every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> None:
     """One script, `common.LANGUAGE_SCRIPT`, in every page's head, and the same.
 
     The landing pages take it from the same constant as the built pages: a copy
@@ -428,13 +383,13 @@ def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> N
     read the links, the redirection is the browser's alone.
     """
     pages = [
-        *[ROOT / "docs" / home.folder / "index.html" for home in common.HOME_LANGS.values()],
-        *sorted((ROOT / "docs").glob("**/blog/**/index.html")),
-        *sorted((ROOT / "docs").glob("**/compare/**/index.html")),
-        *sorted((ROOT / "docs").glob("**/use-cases/**/index.html")),
-        *sorted((ROOT / "docs").glob("**/safety/index.html")),
-        *sorted((ROOT / "docs").glob("**/help/index.html")),
-        *sorted((ROOT / "docs/docs").glob("**/index.html")),
+        *[DIST / home.folder / "index.html" for home in common.HOME_LANGS.values()],
+        *sorted(DIST.glob("**/blog/**/index.html")),
+        *sorted(DIST.glob("**/compare/**/index.html")),
+        *sorted(DIST.glob("**/use-cases/**/index.html")),
+        *sorted(DIST.glob("**/safety/index.html")),
+        *sorted(DIST.glob("**/help/index.html")),
+        *sorted((DIST / "docs").glob("**/index.html")),
     ]
     for page in pages:
         html = page.read_text(encoding="utf-8")
@@ -450,8 +405,7 @@ def every_page_of_the_site_sends_a_french_browser_to_its_french_page_once() -> N
     assert "location.replace(" in common.LANGUAGE_SCRIPT and "x-default" in common.LANGUAGE_SCRIPT
 
 
-@case
-def every_use_case_shows_its_ticket_what_came_back_and_ends_on_the_install_command() -> None:
+def test_every_use_case_shows_its_ticket_what_came_back_and_ends_on_the_install_command() -> None:
     """A page per kind of task: the ticket as written, its capture, its twin, the install.
 
     The capture is the console's own, one per language and theme
@@ -459,14 +413,14 @@ def every_use_case_shows_its_ticket_what_came_back_and_ends_on_the_install_comma
     reads, its twin in the other language, and sits in the sitemap and llms.txt.
     """
     cases = showcase.load_use_cases()
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
-    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     assert {u.slug for u in cases["en"]} == {
         "index", "code", "writing", "external-action", "publication",
     }  # fmt: skip
     for lang, items in cases.items():
         for u in items:
-            page = (ROOT / "docs" / u.path / "index.html").read_text(encoding="utf-8")
+            page = (DIST / u.path / "index.html").read_text(encoding="utf-8")
             assert f'<html lang="{lang}">' in page
             assert f'<link rel="canonical" href="{u.url}">' in page
             for code in ("en", "fr", "x-default"):
@@ -485,19 +439,17 @@ def every_use_case_shows_its_ticket_what_came_back_and_ends_on_the_install_comma
             assert "{{" not in page and 'class="ticket-card"' in page
             for theme in ("light", "dark"):
                 assert f'src="{u.capture(theme)}"' in page
-                assert (ROOT / "docs" / u.capture(theme).lstrip("/")).is_file()
+                assert (DIST / u.capture(theme).lstrip("/")).is_file()
 
 
-@case
-def the_landing_pages_link_each_kind_of_task_to_its_use_case() -> None:
-    for page in ("docs/index.html", "docs/fr/index.html"):
+def test_the_landing_pages_link_each_kind_of_task_to_its_use_case() -> None:
+    for page in ("dist/index.html", "dist/fr/index.html"):
         text = (ROOT / page).read_text(encoding="utf-8")
         for slug in ("code", "writing", "external-action", "publication"):
             assert f'<a class="more" href="use-cases/{slug}/">' in text, f"{page}: {slug}"
 
 
-@case
-def the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there() -> None:
+def test_the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there() -> None:
     """`/safety/`, in both languages: the argument the site leads with has a page of its own.
 
     Its pictures are the console's (`scripts/shoot-safety.mjs`, and the use cases'
@@ -507,10 +459,10 @@ def the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there() -> N
     the footer of each landing page lead there, and so does every built page's footer.
     """
     pages = showcase.load_safety()
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
-    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     for lang, safety in pages.items():
-        page = (ROOT / "docs" / safety.path / "index.html").read_text(encoding="utf-8")
+        page = (DIST / safety.path / "index.html").read_text(encoding="utf-8")
         assert f'<html lang="{lang}">' in page
         assert f'<link rel="canonical" href="{safety.url}">' in page
         for code in ("en", "fr", "x-default"):
@@ -531,19 +483,18 @@ def the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there() -> N
         last = page.rsplit('<section class="wrap', 1)[1]
         assert 'id="install"' in last, f"{safety.path} does not end on the install command"
         assert f"<loc>{safety.url}</loc>" in sitemap and safety.url in llms
-    for landing in ("docs/index.html", "docs/fr/index.html"):
+    for landing in ("dist/index.html", "dist/fr/index.html"):
         text = (ROOT / landing).read_text(encoding="utf-8")
         hero = text.split('<section class="hero"', 1)[1].split("</section>", 1)[0]
         decide = text.split('<li class="step key">', 1)[1].split("</li>", 1)[0]
         footer = text.rsplit("<footer>", 1)[1]
         for part, said in ((hero, "hero"), (decide, "the step you decide in"), (footer, "footer")):
             assert 'href="safety/"' in part, f"{landing}: the {said} does not lead to /safety/"
-    article = next((ROOT / "docs/blog").glob("*/index.html")).read_text(encoding="utf-8")
+    article = next((DIST / "blog").glob("*/index.html")).read_text(encoding="utf-8")
     assert 'href="/safety/"' in article.rsplit("<footer>", 1)[1]
 
 
-@case
-def the_help_page_asks_a_few_gestures_and_every_page_leads_there() -> None:
+def test_the_help_page_asks_a_few_gestures_and_every_page_leads_there() -> None:
     """`/help/`, in both languages: why it matters, then four to six one-minute gestures.
 
     The same gestures in the same order in both languages (their id is the Umami
@@ -553,11 +504,11 @@ def the_help_page_asks_a_few_gestures_and_every_page_leads_there() -> None:
     leads there under its install block.
     """
     pages = showcase.load_help()
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
     ids = [g.id for g in pages["en"].gestures]
     assert ids[0] == "star" and 4 <= len(ids) <= 6
     for lang, help_page in pages.items():
-        page = (ROOT / "docs" / help_page.path / "index.html").read_text(encoding="utf-8")
+        page = (DIST / help_page.path / "index.html").read_text(encoding="utf-8")
         assert f'<html lang="{lang}">' in page
         assert f'<link rel="canonical" href="{help_page.url}">' in page
         for code in ("en", "fr", "x-default"):
@@ -568,13 +519,13 @@ def the_help_page_asks_a_few_gestures_and_every_page_leads_there() -> None:
         assert "localStorage" in page and "PONOS-GESTURES" not in page and "{#" not in page
         assert "fetch(" not in page and "sendBeacon" not in page
         assert f"<loc>{help_page.url}</loc>" in sitemap
-    for landing in ("docs/index.html", "docs/fr/index.html"):
+    for landing in ("dist/index.html", "dist/fr/index.html"):
         text = (ROOT / landing).read_text(encoding="utf-8")
         nav = text.split('<header class="nav">', 1)[1].split("</header>", 1)[0]
         assert 'class="btn btn-ghost btn-sm nav-star"' in nav and 'data-umami-event="star"' in nav
         assert nav.index("Docs</a>") < nav.index("nav-star"), f"{landing}: Star is beside Docs"
         assert 'href="help/"' in text.rsplit("<footer>", 1)[1], f"{landing}: no footer link"
-    article = next((ROOT / "docs/blog").glob("*/index.html")).read_text(encoding="utf-8")
+    article = next((DIST / "blog").glob("*/index.html")).read_text(encoding="utf-8")
     assert 'data-umami-event="star"' in article
     assert 'href="/help/"' in article.rsplit("<footer>", 1)[1]
     install = article.split('id="install"', 1)[1].split("</section>", 1)[0]
@@ -592,14 +543,12 @@ def _pulls(*pages: list[str]) -> Callable[[int], list[dict[str, Any]]]:
     return fetch
 
 
-@case
-def a_pull_request_is_ponoss_when_its_branch_starts_with_ticket() -> None:
+def test_a_pull_request_is_ponoss_when_its_branch_starts_with_ticket() -> None:
     fetch = _pulls(["ticket/a", "main-fix", "ticket/b"], ["dependabot/npm/x", "ticket/c"])
     assert showcase.count_pull_requests(fetch) == (3, 5)
 
 
-@case
-def the_proof_is_recounted_and_dated_and_kept_when_github_does_not_answer() -> None:
+def test_the_proof_is_recounted_and_dated_and_kept_when_github_does_not_answer() -> None:
     known = showcase.Proof(ponos=2, total=3, counted="2026-11-23")
     today = date(2026, 12, 16)
     fresh = showcase.refreshed_proof(known, _pulls(["ticket/a"] * 4 + ["x"]), today)
@@ -621,16 +570,15 @@ def the_proof_is_recounted_and_dated_and_kept_when_github_does_not_answer() -> N
         assert showcase.refreshed_proof(known, _pulls(["ticket/a"]), today) == known
 
 
-@case
-def every_place_that_shows_the_proof_takes_it_from_the_build() -> None:
-    """The landing pages, their JSON-LD, llms.txt and the README say the count of the build.
+def test_every_place_that_shows_the_proof_takes_it_from_the_build() -> None:
+    """The landing pages, their JSON-LD and llms.txt say the count of the build.
 
     No number is left written by hand: each one sits in an element `data-pr` marks,
     which the build rewrites, and a count the build has never seen would show here.
     """
     proof = showcase.stored_proof()
     other = showcase.Proof(proof.ponos + 1, proof.total + 2, "2030-01-01")
-    for path in (source.provided().readme,):
+    for path in (DIST / "index.html", DIST / "fr/index.html"):
         lang = "fr" if path.parent.name == "fr" else "en"
         page = path.read_text(encoding="utf-8")
         assert page.count('data-pr="ponos"') >= 1 and page.count('data-pr="total"') >= 1
@@ -648,12 +596,11 @@ def every_place_that_shows_the_proof_takes_it_from_the_build() -> None:
         assert app["interactionStatistic"]["endTime"] == other.counted
         # The whole page outside the marked elements and the JSON-LD stays as it was.
         assert showcase.proof_page(moved, proof, lang) == page
-    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     assert showcase.llms_proof_block(proof) in llms
 
 
-@case
-def every_language_of_the_home_says_every_sentence_of_the_english_one() -> None:
+def test_every_language_of_the_home_says_every_sentence_of_the_english_one() -> None:
     """`home/<code>.json` carries each sentence of `home/index.html`, and nothing else.
 
     The English sentence is the key: one changed in the template is a key the
@@ -665,8 +612,7 @@ def every_language_of_the_home_says_every_sentence_of_the_english_one() -> None:
         assert not unused, f"home/{code}.json still carries {unused[:3]}"
 
 
-@case
-def a_sentence_added_to_the_home_stops_the_build_until_every_language_says_it() -> None:
+def test_a_sentence_added_to_the_home_stops_the_build_until_every_language_says_it() -> None:
     template = showcase.home_template().replace(
         "<h1>{{", "<h1>{{A sentence nobody translated yet.}} {{", 1
     )
@@ -686,8 +632,7 @@ def a_sentence_added_to_the_home_stops_the_build_until_every_language_says_it() 
             raise AssertionError(f"{code}: the page was built without the sentence")
 
 
-@case
-def every_translation_of_the_home_keeps_the_tags_and_links_of_its_sentence() -> None:
+def test_every_translation_of_the_home_keeps_the_tags_and_links_of_its_sentence() -> None:
     """A link, a `data-pr` number or an emphasis lost in translation is a page that breaks.
 
     The translation may only add a bare `<span>` — the « (in English) » the
@@ -721,8 +666,7 @@ GUIDE_PAGES = {
 }  # fmt: skip
 
 
-@case
-def every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -> None:
+def test_every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -> None:
     """`/product/`, `/guides/` and `/help/<question>/`, in both languages, from their Markdown.
 
     A product page shows what it says — three screens and a film at least, every one
@@ -732,8 +676,8 @@ def every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -
     its twin in the other language, its canonical, its `hreflang`, its place in the
     sitemap (with its alternates) and in llms.txt.
     """
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
-    llms = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     sections = {section: showcase.load_section(section) for section in common.SECTIONS}
     assert {p.slug for p in sections["product"]["en"]} == PRODUCT_PAGES
     assert {p.slug for p in sections["guides"]["en"]} == GUIDE_PAGES
@@ -743,7 +687,7 @@ def every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -
         assert slugs["en"] == slugs["fr"], f"/{section}/: a page without its twin"
         for lang, items in pages.items():
             for p in items:
-                page = (ROOT / "docs" / p.path / "index.html").read_text(encoding="utf-8")
+                page = (DIST / p.path / "index.html").read_text(encoding="utf-8")
                 assert f'<html lang="{lang}">' in page
                 assert f'<link rel="canonical" href="{p.url}">' in page
                 assert 'property="og:image"' in page, f"{p.path} has no og:image"
@@ -772,7 +716,7 @@ def every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -
                 for folder, name, _, _ in shots:
                     for theme in ("light", "dark"):
                         src = common.shot_file(folder, name, lang, theme)
-                        assert f'src="{src}"' in page and (ROOT / "docs" / src[1:]).is_file()
+                        assert f'src="{src}"' in page and (DIST / src[1:]).is_file()
                 for name, _, _ in films:
                     for theme in ("light", "dark"):
                         stem = common.film_stem(name, lang, theme)
@@ -783,14 +727,13 @@ def every_page_of_the_product_site_shows_the_console_and_sits_in_the_sitemap() -
     assert 'hreflang="fr" href="https://the-ponos.app/fr/product/board/"' in sitemap
 
 
-@case
-def the_product_features_come_first_in_their_groups_each_with_its_own_picture() -> None:
+def test_the_product_features_come_first_in_their_groups_each_with_its_own_picture() -> None:
     """`/product/` opens on the features, grouped as the « Product » menu groups them,
     and no two cards show the same picture."""
     pages = showcase.load_section("product")
     for lang, items in pages.items():
         folder = "fr/" if lang == "fr" else ""
-        index = (ROOT / f"docs/{folder}product/index.html").read_text(encoding="utf-8")
+        index = (ROOT / f"dist/{folder}product/index.html").read_text(encoding="utf-8")
         titles = [common.SITE_WORDS[lang][f"group_{g}"] for g in common.PRODUCT_GROUPS]
         assert re.findall(r'<h2 id="group-[a-z]+">(.*?)</h2>', index) == titles
         assert re.findall(r'class="nav-col-title" aria-hidden="true">(.*?)<', index) == titles * 2
@@ -799,15 +742,14 @@ def the_product_features_come_first_in_their_groups_each_with_its_own_picture() 
         assert len(visuals) == len(items) - 1 == len(set(visuals))
 
 
-@case
-def every_picture_of_the_product_site_is_light_and_has_its_size() -> None:
+def test_every_picture_of_the_product_site_is_light_and_has_its_size() -> None:
     """The pictures are WebP, a film MP4 with a GIF behind it: a page loads none until seen.
 
     Each `<img>` and `<video>` of a product page says its width and height (no jump
     while it loads), is lazy, and has its alt text; no file of `docs/product/media/`
     weighs more than a page should carry.
     """
-    for page in sorted((ROOT / "docs").glob("**/product/**/index.html")):
+    for page in sorted(DIST.glob("**/product/**/index.html")):
         text = page.read_text(encoding="utf-8")
         for img in re.findall(r"<img [^>]*>", text):
             if "/product/media/" not in img:
@@ -817,13 +759,12 @@ def every_picture_of_the_product_site_is_light_and_has_its_size() -> None:
         for video in re.findall(r"<video [^>]*>", text):
             assert "muted" in video and 'preload="none"' in video and "poster=" in video
             assert "width=" in video and "height=" in video
-    for media in (ROOT / "docs/product/media").iterdir():
+    for media in (DIST / "product/media").iterdir():
         limit = {".webp": 200_000, ".mp4": 2_500_000, ".gif": 4_000_000}[media.suffix]
         assert media.stat().st_size < limit, f"{media.name} weighs {media.stat().st_size} bytes"
 
 
-@case
-def the_changelog_page_is_the_changelog_with_a_picture_for_what_matters() -> None:
+def test_the_changelog_page_is_the_changelog_with_a_picture_for_what_matters() -> None:
     """`/changelog/` is `CHANGELOG.md`'s released versions, `Unreleased` left out.
 
     Every version is there, newest first, with its date and its entries; the entries
@@ -832,9 +773,9 @@ def the_changelog_page_is_the_changelog_with_a_picture_for_what_matters() -> Non
     releases = changelog.load_changelog()
     assert releases and all(r.version != "Unreleased" for r in releases)
     highlights = changelog.load_highlights()
-    sitemap = (ROOT / "docs/sitemap.xml").read_text(encoding="utf-8")
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
     for lang, path in (("en", "changelog/"), ("fr", "fr/changelog/")):
-        page = (ROOT / "docs" / path / "index.html").read_text(encoding="utf-8")
+        page = (DIST / path / "index.html").read_text(encoding="utf-8")
         assert f'<html lang="{lang}">' in page
         assert f"<loc>{common.SITE}/{path}</loc>" in sitemap
         found = [page.find(f'id="v{r.version.replace(".", "-")}"') for r in releases]
@@ -846,8 +787,7 @@ def the_changelog_page_is_the_changelog_with_a_picture_for_what_matters() -> Non
         assert "{{" not in page
 
 
-@case
-def every_built_page_has_the_product_menu_and_the_full_footer() -> None:
+def test_every_built_page_has_the_product_menu_and_the_full_footer() -> None:
     """The header's Product / Guides / Resources, and a footer that leads everywhere.
 
     Every built page — article, comparison, use case, product, guide, question,
@@ -856,13 +796,13 @@ def every_built_page_has_the_product_menu_and_the_full_footer() -> None:
     help center and the changelog.
     """
     pages = [
-        *sorted((ROOT / "docs").glob("**/product/**/index.html")),
-        *sorted((ROOT / "docs").glob("**/guides/**/index.html")),
-        *sorted((ROOT / "docs").glob("**/changelog/index.html")),
-        next((ROOT / "docs/blog").glob("*/index.html")),
-        ROOT / "docs/compare/index.html",
-        ROOT / "docs/use-cases/code/index.html",
-        ROOT / "docs/fr/safety/index.html",
+        *sorted(DIST.glob("**/product/**/index.html")),
+        *sorted(DIST.glob("**/guides/**/index.html")),
+        *sorted(DIST.glob("**/changelog/index.html")),
+        next((DIST / "blog").glob("*/index.html")),
+        DIST / "compare/index.html",
+        DIST / "use-cases/code/index.html",
+        DIST / "fr/safety/index.html",
     ]
     for page in pages:
         text = page.read_text(encoding="utf-8")
@@ -876,9 +816,7 @@ def every_built_page_has_the_product_menu_and_the_full_footer() -> None:
         assert ("Un produit Hermez" if french else "A Hermez product") in footer, name
         for href in ("product/", "guides/", "help/questions/", "changelog/"):
             assert f'{"fr/" if french else ""}{href}"' in footer, f"{name}: footer {href}"
-    for landing in sorted((ROOT / "docs").glob("*index.html")) + sorted(
-        (ROOT / "docs").glob("*/index.html")
-    ):
+    for landing in sorted(DIST.glob("*index.html")) + sorted(DIST.glob("*/index.html")):
         text = landing.read_text(encoding="utf-8")
         if '<header class="nav">' not in text:
             continue
@@ -887,127 +825,10 @@ def every_built_page_has_the_product_menu_and_the_full_footer() -> None:
             assert f'href="{href}"' in footer or f'/{href}"' in footer, f"{landing}: {href}"
 
 
-@case
-def the_robots_file_opens_the_site_to_the_assistants_by_name() -> None:
+def test_the_robots_file_opens_the_site_to_the_assistants_by_name() -> None:
     """Ponos wants to be read and cited: the AI crawlers are named, none of them refused."""
-    robots = (ROOT / "docs/robots.txt").read_text(encoding="utf-8")
+    robots = (DIST / "robots.txt").read_text(encoding="utf-8")
     assert "Disallow" not in robots
     for agent in ("GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"):
         assert re.search(rf"^User-agent: {agent}\nAllow: /$", robots, re.M), agent
     assert "Sitemap: https://the-ponos.app/sitemap.xml" in robots
-
-
-@case
-def a_replay_takes_from_the_base_exactly_what_the_site_build_writes_whole() -> None:
-    """A page missing from `.ponos.toml` costs a session at each conflict; a file
-    written by hand listed there loses the branch's work without a word.
-    """
-    rules = generated.parse((ROOT / ".ponos.toml").read_text(encoding="utf-8"))
-    written = {path.relative_to(ROOT).as_posix() for path in build_blog.outputs()}
-    partly = {"README.md", "docs/llms.txt"}
-    assert set(rules.rewritten) == partly
-    assert not [name for name in written - partly if not rules.covers(name)]
-    site = (path.relative_to(ROOT).as_posix() for path in (ROOT / "docs").rglob("*"))
-    assert not [
-        name
-        for name in site
-        if (ROOT / name).is_file() and rules.covers(name) != (name in written - partly)
-    ]
-
-
-def _in(repository: Path, *arguments: str) -> str:
-    identity = ["-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
-    done = subprocess.run(
-        ["git", *identity, *arguments], cwd=repository, capture_output=True, text=True, check=True
-    )
-    return done.stdout
-
-
-def _replayed(repository: Path) -> bool:
-    """The branch replayed on `main` as the runner does it, on a machine without an identity too."""
-    environment = git_module.identity(repository)
-    return git_module.git(["rebase", "main"], repository, environment=environment).ok
-
-
-def _site_build(repository: Path) -> None:
-    subprocess.run(
-        [sys.executable, "scripts/build_blog.py", "--offline"],
-        cwd=repository,
-        capture_output=True,
-        check=True,
-    )
-
-
-def _entry(repository: Path, line: str) -> None:
-    """A changelog line in the latest release, the one /changelog/ shows, with the site built."""
-    notes = repository / "CHANGELOG.md"
-    text = notes.read_text(encoding="utf-8")
-    released = re.search(r"^## \[\d.*\n", text, flags=re.M)
-    assert released
-    end = released.end()
-    notes.write_text(f"{text[:end]}\n### Added\n\n- {line}\n{text[end:]}", encoding="utf-8")
-    _site_build(repository)
-    _in(repository, "commit", "-q", "-a", "-m", line)
-
-
-def _site_copy(folder: Path) -> Path:
-    """The repository's own site, sources and pages, committed in a repository of its own."""
-    repository = folder / "site"
-    listed = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout
-    given = source.provided()
-    named = {*given.files, *(path.relative_to(ROOT).as_posix() for path in given.tokens)}
-    for name in filter(None, listed.split("\0")):
-        if name in named or not name.startswith(("frontend/", "src/", "tests/")):
-            (repository / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, repository / name)
-    # The repository's rules, without the steps of the console's bundle: no npm here.
-    rules = repository / ".ponos.toml"
-    text = rules.read_text(encoding="utf-8")
-    build = f'build = "{sys.executable} scripts/build_blog.py --offline"'
-    rules.write_text(re.sub(r"^build = .*$", lambda _: build, text, flags=re.M), encoding="utf-8")
-    _in(repository, "init", "-q", "-b", "main")
-    _in(repository, "add", "-A")
-    _in(repository, "commit", "-q", "-m", "site")
-    return repository
-
-
-@case
-def a_replay_settles_the_site_pages_and_stops_on_a_file_written_by_hand() -> None:
-    with tempfile.TemporaryDirectory() as folder:
-        repository = _site_copy(Path(folder))
-        _in(repository, "checkout", "-q", "-b", "ticket")
-        _entry(repository, "From the ticket.")
-        _in(repository, "checkout", "-q", "main")
-        _entry(repository, "From the base.")
-        _in(repository, "checkout", "-q", "ticket")
-
-        assert not _replayed(repository)
-        stuck = git_module.conflicted(repository)
-        assert "docs/changelog/index.html" in stuck, stuck
-        assert generated.settle(repository, "main") == ""
-
-        assert not git_module.rebasing(repository), git_module.conflicted(repository)
-        page = (repository / "docs/changelog/index.html").read_text(encoding="utf-8")
-        assert "From the ticket." in page and "From the base." in page
-        assert not _in(repository, "status", "--porcelain")
-        check = subprocess.run(
-            [sys.executable, "scripts/build_blog.py", "--check"],
-            cwd=repository,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert check.returncode == 0, check.stderr
-
-        # A stylesheet of the site is written by hand: the replay stops on it.
-        for branch, rule in (("ticket", "a{}"), ("main", "b{}")):
-            _in(repository, "checkout", "-q", branch)
-            (repository / "docs/blog/blog.css").write_text(rule + "\n", encoding="utf-8")
-            _in(repository, "commit", "-q", "-a", "-m", rule)
-        _in(repository, "checkout", "-q", "ticket")
-        assert not _replayed(repository)
-        assert generated.settle(repository, "main") == ""
-        assert git_module.rebasing(repository)
-        assert git_module.conflicted(repository) == ["docs/blog/blog.css"]

@@ -43,7 +43,7 @@ LLMS_DOCS_END = "<!-- docs:end -->"
 # qui devient `/docs/`. Les ancres sont celles que GitHub donne aux titres — un lien
 # `guide/tickets.md#the-statuses` devient `/docs/tickets/#the-statuses` et tombe au même
 # endroit. Chaque page a son index de recherche (`search.json` à côté d'elle), que
-# `docs/docs/search.js` ne lit qu'au premier mot tapé : un guide changé ne réécrit que ses
+# `public/docs/search.js` ne lit qu'au premier mot tapé : un guide changé ne réécrit que ses
 # propres fichiers, et deux branches qui touchent deux guides ne se gênent pas.
 #
 # Le Markdown des guides est celui de GitHub, plus riche que celui des articles — listes

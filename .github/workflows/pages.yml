@@ -1,0 +1,55 @@
+# Construit le site et le publie sur GitHub Pages : à chaque push sur main, à la demande, et
+# chaque nuit pour reprendre les guides, le CHANGELOG et la mascotte que Ponos a changés —
+# sans secret ni webhook entre les deux dépôts. GitHub suspend un `schedule` après soixante
+# jours sans activité sur le dépôt : un « Run workflow » le relance.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: hermez-agency/ponos
+          path: .ponos-source
+          persist-credentials: false
+      - uses: actions/configure-pages@v6
+        id: pages
+      # Tant que le domaine n'est pas déclaré sur ce dépôt, l'adresse est provisoire : aucune
+      # page n'y est ouverte aux moteurs. Le jour où `the-ponos.app` l'est, la balise s'en va
+      # au build suivant.
+      - name: Build
+        env:
+          HOST: ${{ steps.pages.outputs.host }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          if [ "$HOST" != "the-ponos.app" ]; then flags+=(--noindex); fi
+          python3 scripts/build_blog.py "${flags[@]}"
+      - run: python3 scripts/check-links.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v5
+        id: deployment
