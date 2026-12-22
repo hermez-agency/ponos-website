@@ -155,6 +155,31 @@ def test_every_page_of_the_site_links_its_legal_notice_and_privacy_policy() -> N
             )
 
 
+def test_the_chat_page_collects_its_waiting_list_apart_from_the_newsletter() -> None:
+    """`/chat/`, in both languages: Ponos Chat does not exist yet, and waiting for it is
+    not subscribing to the newsletter. Every footer leads there, the landing's header never.
+    """
+    pages = showcase.load_chat()
+    sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
+    assert not set(showcase.CHAT_WAITLIST.values()) & set(showcase.NEWSLETTER.values())
+    for lang, chat in pages.items():
+        page = (DIST / chat.path / "index.html").read_text(encoding="utf-8")
+        assert f'<link rel="canonical" href="{chat.url}">' in page
+        assert f"<loc>{chat.url}</loc>" in sitemap
+        assert f'action="{showcase.CHAT_WAITLIST[lang]}" data-waitlist' in page
+        assert not any(url in page for url in showcase.NEWSLETTER.values())
+        assert 'name="PONOS_USER" value="1">' in page and 'name="email_address_check"' in page
+        privacy = (DIST / common.legal_href(lang, "privacy")[1:] / "index.html").read_text(
+            encoding="utf-8"
+        )
+        anchor = showcase.WAITLIST_ANCHOR[lang]
+        assert f"#{anchor}" in page and f'id="{anchor}"' in privacy
+    for landing in ("index.html", "fr/index.html", "de/index.html"):
+        text = (DIST / landing).read_text(encoding="utf-8")
+        assert 'chat/"' in text.rsplit("<footer>", 1)[1], f"{landing}: no footer link"
+        assert 'chat/"' not in text.split("</header>", 1)[0], f"{landing}: in the header"
+
+
 def test_every_article_ends_on_the_install_command_the_build_writes() -> None:
     """The block comes from the build, not from the article: a new one gets it untouched.
 

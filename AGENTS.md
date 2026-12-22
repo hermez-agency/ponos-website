@@ -6,7 +6,7 @@ Le site de Ponos, `the-ponos.app`. `README.md` dit comment le construire et le v
 ## La frontière avec Ponos
 
 - **Ici** : `home/`, `blog/`, `compare/`, `use-cases/`, `product/`, `guides/`, `help/`,
-  `safety/` (les sources), `public/` (ce qui s'écrit à la main et se sert tel quel) et le
+  `safety/`, `chat/` (les sources), `public/` (ce qui s'écrit à la main et se sert tel quel) et le
   générateur, `scripts/build_blog.py` et `scripts/website/` — le commun (`common.py`), la
   vitrine (`showcase.py`), la documentation (`documentation.py`) et le changelog
   (`changelog.py`), qui ne se lisent pas entre eux.
