@@ -35,7 +35,7 @@ def test_dist_holds_the_site_and_nothing_written_for_the_team() -> None:
     )
     site = {
         ".nojekyll", "404.html", "apple-touch-icon.png", "architecture.png",
-        "architecture.webp", "blog", "changelog", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr",
+        "architecture.webp", "blog", "changelog", "chat", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr",
         "guides", "help", "index.html", "install", "legal", "llms.txt", "mascot", "media", "nav.css", "nav.js", "newsletter.js", "privacy", "product",
         "pt-br", "robots.txt", "safety", "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
@@ -58,6 +58,7 @@ def test_every_page_of_the_site_counts_the_events_its_list_names() -> None:
         *sorted(DIST.glob("**/compare/**/index.html")),
         *sorted(DIST.glob("**/use-cases/**/index.html")),
         *sorted(DIST.glob("**/safety/index.html")),
+        *sorted(DIST.glob("**/chat/index.html")),
         *sorted(DIST.glob("**/help/**/index.html")),
         *sorted(DIST.glob("**/product/**/index.html")),
         *sorted(DIST.glob("**/guides/**/index.html")),
