@@ -208,6 +208,8 @@ footer.site, body > footer { margin-top: 6rem; border-top: 1px solid var(--borde
 .newsletter-form input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
 .newsletter-form .btn-primary { background: var(--primary); color: var(--primary-foreground); }
 .newsletter-form .btn-primary:hover { background: color-mix(in srgb, var(--primary) 85%, transparent); }
+.dark .newsletter-form .btn-primary { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 45%, transparent); color: color-mix(in oklab, var(--primary) 25%, white); }
+.dark .newsletter-form .btn-primary:hover { background: color-mix(in oklab, var(--primary) 55%, transparent); }
 .newsletter-form button:disabled { opacity: .6; cursor: progress; }
 .newsletter-status { margin: .5rem 0 0; font-size: .875rem; font-weight: 500; }
 .newsletter-status:empty { display: none; }

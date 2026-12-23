@@ -193,6 +193,9 @@
   .btn svg { width: 1rem; height: 1rem; flex-shrink: 0; pointer-events: none; }
   .btn-primary { background-color: var(--primary); color: var(--primary-foreground); }
   .btn-primary:hover { background-color: color-mix(in srgb, var(--primary) 80%, transparent); }
+  /* En sombre, l'action principale est teintée, comme le bouton `default` de Brand Assets. */
+  .dark .btn-primary { border-color: var(--primary); background-color: color-mix(in oklab, var(--primary) 45%, transparent); color: color-mix(in oklab, var(--primary) 25%, white); }
+  .dark .btn-primary:hover { background-color: color-mix(in oklab, var(--primary) 55%, transparent); }
   .btn-outline { background-color: var(--background); border-color: var(--border); }
   .btn-outline:hover, .btn-ghost:hover { background-color: var(--muted); color: var(--foreground); }
   .dark .btn-outline { background-color: transparent; }
