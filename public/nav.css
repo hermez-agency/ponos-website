@@ -17,6 +17,8 @@ header.nav .btn-ghost:hover, header.nav [aria-current], header.nav [open] > .btn
 header.nav .lang-switch { font-weight: 600; }
 header.nav .nav-install { background: var(--primary); color: var(--primary-foreground); }
 header.nav .nav-install:hover { background: color-mix(in srgb, var(--primary) 85%, transparent); }
+.dark header.nav .nav-install { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 45%, transparent); color: color-mix(in oklab, var(--primary) 25%, white); }
+.dark header.nav .nav-install:hover { background: color-mix(in oklab, var(--primary) 55%, transparent); }
 header.nav summary { list-style: none; cursor: pointer; }
 header.nav summary::-webkit-details-marker { display: none; }
 header.nav summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

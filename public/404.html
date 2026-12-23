@@ -35,6 +35,8 @@
     display: inline-flex; align-items: center; height: 2.5rem; padding: 0 1.25rem; border-radius: var(--radius);
     background: var(--primary); color: var(--primary-foreground); font-weight: 600; text-decoration: none;
   }
+  .dark a.btn { box-sizing: border-box; border: 1px solid var(--primary); background: color-mix(in oklab, var(--primary) 45%, transparent); color: color-mix(in oklab, var(--primary) 25%, white); }
+  .dark a.btn:hover { background: color-mix(in oklab, var(--primary) 55%, transparent); }
   footer { margin-top: 2.5rem; font-size: .875rem; color: var(--muted-foreground); }
   footer a { color: inherit; }
 </style>
