@@ -157,7 +157,7 @@ WORDS: dict[str, dict[str, str]] = {
         "index_title": "Claude Code sur tes tickets — le blog de Ponos",
         "index_description": "Claude Code lancé sur un kanban de tickets avec Ponos, open source et sur ta machine : worktrees, pull requests, ton oui, et ce qu'on y apprend.",
         "empty": "Pas encore d'article.",
-        "signature": "Un produit Hermez",
+        "signature": "A Hermez product",
         "read_also": "À lire aussi",
         "switch": "EN",
         "switch_label": "Read this page in English",
@@ -808,7 +808,7 @@ def _chrome(lang: str, switch_href: str, content: str, section: str = "blog") ->
   <div class="wrap foot-grid">
     <div class="foot-brand">
       <a class="brand" href="{home}"><img src="/mascot/favicon.svg?v={MASCOT_VERSION}" alt="" width="28" height="28"> Ponos</a>
-      <p>{w["licence"]} · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">{w["signature"]}</a></p>
+      <p>{w["licence"]} · © 2026 <a class="signature" href="https://hermez.dev" lang="en">{w["signature"]}</a></p>
     </div>
     <nav aria-label="{_e(_say(lang, "product"))}"><h2><a href="{home}product/">{_e(_say(lang, "product"))}</a></h2><ul>{column(product)}</ul></nav>
     <nav aria-label="{_e(_say(lang, "guides"))}"><h2><a href="{home}guides/">{_e(_say(lang, "guides"))}</a></h2><ul>{column(guides)}</ul></nav>

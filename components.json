@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-luma",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "brand/site.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@/brand/components",
+    "utils": "@/brand/ui/cn",
+    "ui": "@/brand/ui",
+    "lib": "@/brand/lib",
+    "hooks": "@/brand/hooks"
+  },
+  "registries": {
+    "@hermez": "https://hermez.dev/brand-assets/r/{name}.json"
+  }
+}

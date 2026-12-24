@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # Le clone de Ponos.
 PONOS = Path(os.environ.get("PONOS_SOURCE") or ROOT / ".ponos-source").resolve()
 MANIFEST = PONOS / "site.toml"
+# Le thème de Brand Assets, écrit par `scripts/brand-sync.mjs` et par lui seul.
+THEME = ROOT / "brand/hermez.css"
 
 
 @dataclass(frozen=True)
@@ -79,11 +81,16 @@ def provided() -> Provided:
 def published_tokens() -> str:
     """`tokens.css` : le thème de Brand Assets puis ce que Ponos en construit, en un fichier.
 
+    Le thème est la copie du site, que la CI compare à Brand Assets : pris chez Ponos, il
+    aurait le retard de la console sans que rien ne le dise. `site.toml` nomme encore la
+    copie de la console, reconnue à son `@theme` et laissée de côté.
+
     Les `@import` de paquets npm (ses polices) n'y sont pas : le site n'a pas de
-    `node_modules` où les prendre, et charge ses polices lui-même. `publishedTokens`, dans
-    `frontend/vite.config.ts`, écrit la même chose à chaque build de la console.
+    `node_modules` où les prendre, et charge ses polices lui-même.
     """
-    lines = "\n".join(p.read_text(encoding="utf-8") for p in provided().tokens).split("\n")
+    provided_css = [p.read_text(encoding="utf-8") for p in provided().tokens]
+    own = [css for css in provided_css if "@theme" not in css]
+    lines = "\n".join([THEME.read_text(encoding="utf-8"), *own]).split("\n")
     return "\n".join(line for line in lines if not re.match(r'@import "[^.]', line)).lstrip()
 
 

@@ -27,6 +27,12 @@ jobs:
           repository: hermez-agency/ponos
           path: .ponos-source
           persist-credentials: false
+      # La copie du thème contre la révision de Brand Assets notée au verrou ; une version plus
+      # récente est annoncée, sans faire échouer.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/brand-sync.mjs check
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
