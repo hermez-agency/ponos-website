@@ -853,7 +853,7 @@ def _install_block(lang: str, *, links: bool = False) -> str:
     if links:
         more = f"""
   <p class="install-links">
-    <a class="btn btn-outline btn-sm" href="/{_prefix(lang)}#loop" data-umami-event="see-in-action" data-umami-event-place="install">{w["install_demo"]}</a>
+    <a class="btn btn-outline btn-sm" href="/{_prefix(lang)}#console" data-umami-event="see-in-action" data-umami-event-place="install">{w["install_demo"]}</a>
     <a class="btn btn-outline btn-sm" href="{REPOSITORY}">{w["install_repo"]}</a>
   </p>
   <p class="install-help">{_e(w["help_ask"])} <a href="/{_prefix(lang)}help/" data-umami-event="help-open" data-umami-event-place="install">{w["help_ask_link"]} →</a></p>"""
@@ -1198,7 +1198,7 @@ HOME_LANGS = {
 }
 _CONTEXT = re.compile(r"^\([\w -]+\) ")
 _RELATIVE = re.compile(
-    r'\b(href|src|data-light|data-dark|data-poster-light|data-poster-dark)="(?![#/{]|[a-z][a-z0-9+.-]*:)([^"]*)"'
+    r'\b(href|src|data-scene|data-light|data-dark|data-poster-light|data-poster-dark)="(?![#/{]|[a-z][a-z0-9+.-]*:)([^"]*)"'
 )
 
 

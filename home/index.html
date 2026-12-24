@@ -151,7 +151,7 @@
      the same tokens, and the same shapes as its shadcn components — button,
      badge, card, tabs — recopied as plain classes.
 
-     A rhythm rather than a pile: a film, a large screenshot, one grid of cards
+     A rhythm rather than a pile: a scene, a film among large screenshots, one grid of cards
      (the four kinds of task), one very large number (the proof), three large figures, one panel (the install). The details have
      their pages in /product/, /guides/ and /docs/: the home says and links. One
      bold fragment per paragraph, or nothing stands out. Orange is for the main
@@ -267,12 +267,14 @@
   .more { display: inline-block; font-size: 1rem; font-weight: 600; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 4px; }
   .more:hover { text-decoration-color: currentColor; }
 
-  /* -- 1. hero: the promise on the left, the console filmed doing it on the
-     right — on a phone, one under the other, the film framed tight enough to
-     be read at that width too. The first screen holds the title, what it brings, the
-     install, the proof and the console: nothing of it below the fold. -- */
-  .hero { padding-top: 3rem; }
-  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem; align-items: center; }
+  /* -- 1. hero: the promise on the left, still and read at any moment; on the
+     right, and reaching under it and to the edge of the screen, the scene that
+     keeps it: one ticket, from the words to the yes. On a phone, one under the
+     other. The first screen holds the title, what it brings, the install and
+     the scene: nothing of it below the fold. -- */
+  .hero { padding-top: 3rem; overflow-x: clip; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2.5rem; align-items: center; }
+  .hero-text { position: relative; z-index: 1; }
   @media (max-width: 900px) { .hero-in { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
   h1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1; margin: 0; }
   h1 span { color: var(--primary); display: block; }
@@ -296,40 +298,46 @@
     .lede { margin-top: 1rem; }
     .cta { margin-top: 1.125rem; }
   }
-  /* The hero's picture: the console itself, filmed by scripts/film-console.mjs,
-     in the page's language when the console speaks it, else in English, the light
-     film or the dark one as the page is. Its poster is the first paint; the
-     film is fetched once the page has loaded, and played while it is on screen
-     — never on its own when motion is unwelcome. Under it, Ponos in small goes
-     round the three states a ticket puts him in, from the film's own clock
-     (data-cues-*): waiting for one, at work on it, back for your yes. The film
-     is framed on the card and its column, so it is read as it is on a phone
-     too. */
-  .hero-film { margin: 0; display: grid; gap: .75rem; min-width: 0; }
-  /* The poster is the frame's background, the one of the page's theme only: a
-     poster="" in the markup is the light one, fetched on a dark page too. The
-     script gives it to the film as soon as it runs. */
-  .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(media/console-loop-{{=film}}-light-poster.webp) center / cover no-repeat; }
-  .dark .console-film .frame { background-image: url(media/console-loop-{{=film}}-dark-poster.webp); }
-  .console-film .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
-  /* In the card's empty corner, beside Decide: in the middle, the button would
-     hide the card it waits on. */
-  .console-film .play { left: 76%; top: 75%; }
-  .console-film:not(.held) .play, .console-film:not(.ready) .window-bar .btn { display: none; }
-  .console-film .play-icon, .console-film.playing .pause-icon { display: block; }
-  .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
-  .hero-states { display: flex; align-items: center; justify-content: center; gap: .5rem; }
-  .hero-states ponos-robot { width: 2rem; flex: none; }
-  .hero-states ol { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: 0; }
-  .hero-states li {
-    padding: .125rem .625rem; border: 1px solid var(--border); border-radius: 999px; font-size: .75rem; font-weight: 500;
-    color: var(--muted-foreground); background: var(--background); transition: color .4s, border-color .4s, background-color .4s;
+  /* The scene (public/hero/scene.js): three beats of one film in volume, and
+     the three labels that lead to them. What is painted first is a still
+     picture of it, shot from the scene itself by scripts/shoot_hero.py, one per
+     beat, language, theme and shape of screen; the scene is fetched once the
+     page has loaded and takes its place. Without WebGL, without script or when
+     motion is unwelcome, the picture stays, and the labels — radio buttons —
+     change it: only the one shown is ever fetched. The stage has no frame: its
+     edges fade into the page. */
+  .hero-scene { margin: 0; min-width: 0; }
+  .stage {
+    --still-1: url(media/hero-{{=lang}}-light-1.webp); --still-2: url(media/hero-{{=lang}}-light-2.webp); --still-3: url(media/hero-{{=lang}}-light-3.webp);
+    position: relative; aspect-ratio: 5 / 4; width: 128%; margin: -4.5rem 0 0 -14%; touch-action: pan-y;
+    mask: linear-gradient(to right, transparent, black 9%, black 91%, transparent), linear-gradient(to bottom, black 86%, transparent); mask-composite: intersect;
   }
-  .hero-film[data-state="idle"] [data-for="idle"], .hero-film[data-state="working"] [data-for="working"], .hero-film[data-state="success"] [data-for="success"] {
-    color: var(--foreground); border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--background));
+  .dark .stage { --still-1: url(media/hero-{{=lang}}-dark-1.webp); --still-2: url(media/hero-{{=lang}}-dark-2.webp); --still-3: url(media/hero-{{=lang}}-dark-3.webp); }
+  .still { position: absolute; inset: 0; background: var(--still-1) center / 100% 100% no-repeat; }
+  .hero-scene:has([value="work"]:checked) .still { background-image: var(--still-2); }
+  .hero-scene:has([value="approve"]:checked) .still { background-image: var(--still-3); }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .beats { position: relative; display: flex; align-items: stretch; gap: .75rem; }
+  .beat { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; min-height: 2.75rem; padding-top: .25rem; font-size: .9375rem; font-weight: 500; line-height: 1.2; color: var(--muted-foreground); cursor: pointer; }
+  .beat input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  /* The line over a label fills as its beat goes by; without the film, the one shown is full. */
+  .beat::before, .beat:has(:checked)::after { content: ""; position: absolute; inset: 0 0 auto; height: 2px; border-radius: 999px; background: var(--input); }
+  .beat:has(:checked)::after { background: var(--primary); transform: scaleX(var(--at, 1)); transform-origin: left; }
+  .beat:hover, .beat:has(:checked) { color: var(--foreground); }
+  .beat:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: 2px; }
+  .hero-scene:not(.live) .beats .btn, .hero-scene.playing .play-icon, .hero-scene:not(.playing) .pause-icon { display: none; }
+  .beats .btn { width: 2.75rem; height: 2.75rem; }
+  @media (min-width: 901px) { .beats { margin-top: -.5rem; } }
+  @media (max-width: 900px) { .stage { width: min(100%, 720px); margin: 0 auto; } }
+  @media (max-width: 640px) {
+    .stage {
+      --still-1: url(media/hero-{{=lang}}-light-phone-1.webp); --still-2: url(media/hero-{{=lang}}-light-phone-2.webp); --still-3: url(media/hero-{{=lang}}-light-phone-3.webp);
+      aspect-ratio: 39 / 32; width: calc(100% + 40px); margin: 0 -20px;
+      mask: linear-gradient(to bottom, black 88%, transparent);
+    }
+    .dark .stage { --still-1: url(media/hero-{{=lang}}-dark-phone-1.webp); --still-2: url(media/hero-{{=lang}}-dark-phone-2.webp); --still-3: url(media/hero-{{=lang}}-dark-phone-3.webp); }
+    .beat { font-size: .875rem; }
   }
-  @media (max-width: 640px) { .hero-states li { font-size: .6875rem; padding-inline: .5rem; } .hero-states ponos-robot { width: 1.75rem; } }
-  @media (prefers-reduced-motion: reduce) { .hero-states li { transition: none; } }
   /* Under the first screen, what Ponos works with: Claude Code, the one it
      needs, then the optional ones, each linked to where the page says more.
      Monochrome marks in currentColor, so one drawing serves light and dark;
@@ -431,6 +439,42 @@
   .shot img { display: block; width: 100%; height: auto; }
   .dark .shot .light, html:not(.dark) .shot .dark { display: none; }
   .shots figcaption { font-size: 1rem; margin-top: 1rem; }
+
+  /* The console itself, filmed by scripts/film-console.mjs,
+     in the page's language when the console speaks it, else in English, the light
+     film or the dark one as the page is. Its poster comes first; the
+     film is fetched when it comes on screen, and played while it is there
+     — never on its own when motion is unwelcome. Under it, Ponos in small goes
+     round the three states a ticket puts him in, from the film's own clock
+     (data-cues-*): waiting for one, at work on it, back for your yes. The film
+     is framed on the card and its column, so it is read as it is on a phone
+     too. */
+  .film { display: grid; gap: .75rem; width: min(100%, 760px); margin-inline: auto; }
+  .film[hidden] { display: none; }
+  /* The poster is the frame's background, the one of the page's theme only: a
+     poster="" in the markup is the light one, fetched on a dark page too. The
+     script gives it to the film as soon as it runs. */
+  .console-film .frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; background: var(--muted) url(media/console-loop-{{=film}}-light-poster.webp) center / cover no-repeat; }
+  .dark .console-film .frame { background-image: url(media/console-loop-{{=film}}-dark-poster.webp); }
+  .console-film .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* In the card's empty corner, beside Decide: in the middle, the button would
+     hide the card it waits on. */
+  .console-film .play { left: 76%; top: 75%; }
+  .console-film:not(.held) .play, .console-film:not(.ready) .window-bar .btn { display: none; }
+  .console-film .play-icon, .console-film.playing .pause-icon { display: block; }
+  .console-film .pause-icon, .console-film.playing .play-icon { display: none; }
+  .film-states { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+  .film-states ponos-robot { width: 2rem; flex: none; }
+  .film-states ol { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; margin: 0; padding: 0; }
+  .film-states li {
+    padding: .125rem .625rem; border: 1px solid var(--border); border-radius: 999px; font-size: .75rem; font-weight: 500;
+    color: var(--muted-foreground); background: var(--background); transition: color .4s, border-color .4s, background-color .4s;
+  }
+  .film[data-state="idle"] [data-for="idle"], .film[data-state="working"] [data-for="working"], .film[data-state="success"] [data-for="success"] {
+    color: var(--foreground); border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--background));
+  }
+  @media (max-width: 640px) { .film-states li { font-size: .6875rem; padding-inline: .5rem; } .film-states ponos-robot { width: 1.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .film-states li { transition: none; } }
 
   /* -- 5. what it costs: three figures, large -- */
   .prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; }
@@ -588,29 +632,38 @@
       <p class="sent sr-only" id="install-said" role="status"></p>
       <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>) · MIT</p>
     </div>
-    <figure class="hero-film" id="hero-figure" data-state="success">
-      <div class="window console-film" id="loop-film">
-        <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>{{127.0.0.1:8787 — the console}}</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="{{Pause the film}}"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
-        <div class="frame">
-          <video muted loop playsinline preload="none" width="960" height="600"
-                 data-light="media/console-loop-{{=film}}-light.mp4" data-dark="media/console-loop-{{=film}}-dark.mp4"
-                 data-poster-light="media/console-loop-{{=film}}-light-poster.webp" data-poster-dark="media/console-loop-{{=film}}-dark-poster.webp"
-                 data-cues-light="{{=cues_light}}" data-cues-dark="{{=cues_dark}}"
-                 aria-label="{{The console, filmed: a ticket waits in Ready; Ponos takes it to In progress, its card saying each step live — Read, Edit, Write, Bash npm test; it comes back In review with its cost, $0.84; Decide opens what it delivered and your choice: validate, send back or reject.}}">
-            <source src="media/console-loop-{{=film}}-light.mp4" type="video/mp4">
-          </video>
-          <button class="btn play" type="button" data-play aria-label="{{Play the film}}"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
-        </div>
+    <figure class="hero-scene" id="hero-scene" data-scene="hero/scene.js">
+      <div class="stage" role="img" aria-label="{{One ticket, start to end, on a kanban board where Ponos, the orange robot, stands. You write it: Add a FAQ to the pricing page. Ponos takes it in and works: a branch, two files changed, the tests that pass. It comes back as pull request 42, with its cost, $0.84; you press Validate, and it goes to Done.}}">
+        <div class="still"></div>
       </div>
-      <figcaption class="hero-states">
-        <ponos-robot id="hero-bot" state="success" aria-hidden="true"></ponos-robot>
-        <span class="sr-only">{{Ponos, the robot, follows the film: ready, working on it, back for your yes.}}</span>
-        <ol aria-hidden="true">
-          <li data-for="idle">{{Ready}}</li>
-          <li data-for="working">{{Working on it}}</li>
-          <li data-for="success">{{Back for your yes}}</li>
-        </ol>
-      </figcaption>
+      <div class="beats" role="radiogroup" aria-label="{{The three beats of a ticket}}">
+        <label class="beat"><input type="radio" name="hero-step" value="write" autocomplete="off" checked>{{(beat) You write}}</label>
+        <label class="beat"><input type="radio" name="hero-step" value="work" autocomplete="off">{{(beat) Ponos works}}</label>
+        <label class="beat"><input type="radio" name="hero-step" value="approve" autocomplete="off">{{(beat) You say yes}}</label>
+        <button class="btn btn-ghost btn-icon" type="button" data-toggle data-pause="{{Pause the scene}}" data-play="{{Play the scene}}" aria-label="{{Pause the scene}}"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      </div>
+      <script type="application/json">
+      {
+        "project": "{{(scene) Landing page}}",
+        "title": "{{(scene) Add a FAQ to the pricing page}}",
+        "id": "{{(scene) LP-1}}",
+        "brief": "{{(scene) Under the pricing table: six questions, one accordion.}}",
+        "priority": "{{(scene) Priority 75}}",
+        "ready": "{{(column) Ready}}",
+        "progress": "{{(column) In progress}}",
+        "done": "{{(column) Done}}",
+        "branch": "{{(scene) Branch}}",
+        "files": "{{(scene) 2 files changed}}",
+        "tests": "{{(scene) Tests pass}}",
+        "request": "PR #42",
+        "waiting": "{{(scene) waiting for your yes}}",
+        "report": "{{(scene) Adds a FAQ under the pricing table: six questions, one accordion.}}",
+        "cost": "{{(scene) $0.84}}",
+        "time": "6 min",
+        "validate": "{{(scene) Validate}}",
+        "validated": "{{(scene) Validated}}"
+      }
+      </script>
     </figure>
   </div>
   <div class="wrap works-with">
@@ -637,13 +690,38 @@
     <figure class="shots">
       <div class="shots-bar">
         <div class="tabs-list" role="tablist" aria-label="{{Pages of the console}}">
-          <button class="tabs-trigger" role="tab" type="button" id="tab-board" aria-controls="shot-board" aria-selected="true">{{Board}}</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-film" aria-controls="shot-film" aria-selected="true">{{(tab) Film}}</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-board" aria-controls="shot-board" aria-selected="false" tabindex="-1">{{Board}}</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-ticket" aria-controls="shot-ticket" aria-selected="false" tabindex="-1">{{A ticket}}</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-conversations" aria-controls="shot-conversations" aria-selected="false" tabindex="-1">{{(tab) Conversations}}</button>
           <button class="tabs-trigger" role="tab" type="button" id="tab-costs" aria-controls="shot-costs" aria-selected="false" tabindex="-1">{{(tab) Costs}}</button>
         </div>
       </div>
-      <div class="shot" role="tabpanel" id="shot-board" aria-labelledby="tab-board">
+      <div class="film" id="shot-film" role="tabpanel" aria-labelledby="tab-film" data-state="success">
+        <div class="window console-film" id="loop-film">
+          <div class="window-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>{{127.0.0.1:8787 — the console}}</span><button class="btn btn-ghost btn-icon" type="button" data-toggle aria-label="{{Pause the film}}"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+          <div class="frame">
+            <video muted loop playsinline preload="none" width="960" height="600"
+                   data-light="media/console-loop-{{=film}}-light.mp4" data-dark="media/console-loop-{{=film}}-dark.mp4"
+                   data-poster-light="media/console-loop-{{=film}}-light-poster.webp" data-poster-dark="media/console-loop-{{=film}}-dark-poster.webp"
+                   data-cues-light="{{=cues_light}}" data-cues-dark="{{=cues_dark}}"
+                   aria-label="{{The console, filmed: a ticket waits in Ready; Ponos takes it to In progress, its card saying each step live — Read, Edit, Write, Bash npm test; it comes back In review with its cost, $0.84; Decide opens what it delivered and your choice: validate, send back or reject.}}">
+              <source src="media/console-loop-{{=film}}-light.mp4" type="video/mp4">
+            </video>
+            <button class="btn play" type="button" data-play aria-label="{{Play the film}}"><svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></button>
+          </div>
+        </div>
+        <div class="film-states">
+          <ponos-robot id="film-bot" state="success" aria-hidden="true"></ponos-robot>
+          <span class="sr-only">{{Ponos, the robot, follows the film: ready, working on it, back for your yes.}}</span>
+          <ol aria-hidden="true">
+            <li data-for="idle">{{Ready}}</li>
+            <li data-for="working">{{Working on it}}</li>
+            <li data-for="success">{{Back for your yes}}</li>
+          </ol>
+        </div>
+      </div>
+      <div class="shot" role="tabpanel" id="shot-board" aria-labelledby="tab-board" hidden>
         <img class="light" src="console/board-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in light: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
         <img class="dark" src="console/board-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in dark: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
       </div>
@@ -1000,17 +1078,54 @@
     });
   });
 
-  /* --- the console, filmed, in the hero: the light film or the dark one, as
-     the page is; the poster first, the film fetched once the page has loaded
-     — it is the first screen, but not what paints it; playing only while it
-     is on screen, and never on its own if motion is unwelcome. Ponos, under
+  // « See it in action » is the film's: whatever tab was left open, it shows.
+  Array.prototype.forEach.call(document.querySelectorAll('a[href="#console"]'), function (link) {
+    link.addEventListener('click', function () { select(document.getElementById('tab-film')); });
+  });
+
+  /* --- the hero's scene: fetched once the page has loaded, where it can run and
+     motion is welcome; it takes the still picture's place, or leaves it. The
+     labels are radio buttons, so a click and the arrows are the browser's; a
+     finger across the picture, and the arrows on the pause button, come here,
+     with the scene as without it. --- */
+  var hero = document.getElementById('hero-scene');
+  var beats = Array.prototype.slice.call(hero.querySelectorAll('input[type="radio"]'));
+  function turn(step) {
+    var at = beats.findIndex(function (beat) { return beat.checked; });
+    var next = beats[(at + step + beats.length) % beats.length];
+    next.checked = true;
+    next.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  var stage = hero.querySelector('.stage'), finger = null;
+  stage.addEventListener('pointerdown', function (e) { finger = e.pointerType === 'mouse' ? null : e; });
+  stage.addEventListener('pointerup', function (e) {
+    var by = finger ? e.clientX - finger.clientX : 0;
+    if (finger && Math.abs(by) > 40 && Math.abs(by) > Math.abs(e.clientY - finger.clientY)) turn(by < 0 ? 1 : -1);
+    finger = null;
+  });
+  stage.addEventListener('pointercancel', function () { finger = null; });
+  hero.querySelector('[data-toggle]').addEventListener('keydown', function (e) {
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (step) { turn(step); e.preventDefault(); }
+  });
+  function raise() {
+    if (reduce || !window.WebGL2RenderingContext || (navigator.connection && navigator.connection.saveData)) return;
+    import(new URL(hero.getAttribute('data-scene'), location.href).href)
+      .then(function (scene) { return scene.mount(hero); })
+      .catch(function () { /* no WebGL, or no network: the picture stays */ });
+  }
+  if (document.readyState === 'complete') raise(); else window.addEventListener('load', raise, { once: true });
+
+  /* --- the console, filmed: the light film or the dark one, as the page is;
+     its poster first, the film fetched when it comes on screen, playing only
+     while it is there, and never on its own if motion is unwelcome. Ponos, under
      it, is at the state of the ticket the film shows, from its own clock;
      without script or motion, he rests on the last, as the markup has it. --- */
   var reel = document.getElementById('loop-film');
   var shown = reel.querySelector('video');
   var reelToggle = reel.querySelector('[data-toggle]');
-  var heroFigure = document.getElementById('hero-figure');
-  var heroBot = document.getElementById('hero-bot');
+  var filmPanel = document.getElementById('shot-film');
+  var filmBot = document.getElementById('film-bot');
   var states = ['idle', 'working', 'success'];
   function cues() { return shown.getAttribute('data-cues-' + shade()).split(' ').map(Number); }
   var reelNear = false, reelSeen = false, lit = -1;
@@ -1034,8 +1149,8 @@
   function light(step) {
     if (step === lit) return;
     lit = step;
-    heroFigure.setAttribute('data-state', states[step]);
-    heroBot.setAttribute('state', states[step]);
+    filmPanel.setAttribute('data-state', states[step]);
+    filmBot.setAttribute('state', states[step]);
   }
   shown.addEventListener('timeupdate', function () {
     if (shown.paused) return;
@@ -1052,15 +1167,15 @@
   reel.querySelector('[data-play]').addEventListener('click', rollReel);
   reel.classList.add('ready');
   reel.classList.toggle('held', reduce);
-  if (reduce) heroBot.setAttribute('still', '');
+  if (reduce) filmBot.setAttribute('still', '');
   dress();
   new MutationObserver(dress).observe(root, { attributes: true, attributeFilter: ['class'] });
-  function near() { if (reel.classList.contains('held')) return; reelNear = true; dress(); roll(); }
-  if (document.readyState === 'complete') near(); else window.addEventListener('load', near, { once: true });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
       reelSeen = entries[0].isIntersecting;
-      if (!reelSeen) shown.pause(); else roll();
+      if (!reelSeen) { shown.pause(); return; }
+      if (reel.classList.contains('held')) return;
+      reelNear = true; dress(); roll();
     }, { threshold: 0.4 }).observe(reel);
   } else {
     reel.classList.add('held');

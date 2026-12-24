@@ -187,7 +187,7 @@ def test_every_article_ends_on_the_install_command_the_build_writes() -> None:
     landing page's film (`see-in-action`, `place: install`) and the repository.
     """
     for lang, items in showcase.load().items():
-        film = f'href="/{common._prefix(lang)}#loop" data-umami-event="see-in-action" data-umami-event-place="install"'
+        film = f'href="/{common._prefix(lang)}#console" data-umami-event="see-in-action" data-umami-event-place="install"'
         for a in items:
             page = (DIST / common._prefix(lang) / "blog" / a.slug / "index.html").read_text(
                 encoding="utf-8"

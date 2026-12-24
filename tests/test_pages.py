@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import html
 import json
 import re
@@ -36,7 +37,7 @@ def test_dist_holds_the_site_and_nothing_written_for_the_team() -> None:
     site = {
         ".nojekyll", "404.html", "apple-touch-icon.png", "architecture.png",
         "architecture.webp", "blog", "changelog", "chat", "compare", "console", "de", "docs", "es", "events.js", "favicon.ico", "fr",
-        "guides", "help", "index.html", "install", "legal", "llms.txt", "mascot", "media", "nav.css", "nav.js", "newsletter.js", "privacy", "product",
+        "guides", "help", "hero", "index.html", "install", "legal", "llms.txt", "mascot", "media", "nav.css", "nav.js", "newsletter.js", "privacy", "product",
         "pt-br", "robots.txt", "safety", "sitemap.xml", "tokens.css", "use-cases",
     }  # fmt: skip
     unknown = sorted({path.parts[1] for path in files if len(path.parts) > 1} - site)
@@ -84,7 +85,15 @@ def test_every_page_of_the_site_counts_the_events_its_list_names() -> None:
     assert sent == listed, (
         f"sent but not listed: {sorted(sent - listed)}; listed but not sent: {sorted(listed - sent)}"
     )
-    assert {"copy-install", "copy-mcp", "film-play", "film-pause", "outbound", "faq-open"} <= sent
+    assert {
+        "copy-install",
+        "copy-mcp",
+        "film-play",
+        "film-pause",
+        "hero-step",
+        "outbound",
+        "faq-open",
+    } <= sent
     assert {"star", "help-open", "help-gesture", "community", "newsletter-signup"} <= sent
 
 
@@ -101,7 +110,9 @@ def test_the_landing_page_opens_on_ponos_and_tells_the_loop_in_seven_sections() 
     assert 0 < len(sections) <= 7, f"{len(sections)} sections — the site is a manual again"
     hero = page.split("<section", 2)[1]
     assert 'id="top"' in hero.split(">", 1)[0], "the page does not open on its hero"
-    assert "<ponos-robot" in hero and "Ponos" in hero, "Ponos is not on the first screen"
+    assert 'data-scene="hero/scene.js"' in hero and "Ponos" in hero, (
+        "Ponos is not on the first screen"
+    )
     assert "Write the ticket." in hero and "It comes back done." in hero, (
         "the promise is not the headline"
     )
@@ -222,29 +233,28 @@ def test_the_home_tells_a_search_engine_who_makes_ponos_and_which_site_it_is() -
         )
 
 
-def test_the_heros_picture_is_the_console_filmed_with_ponos_going_round_under_it() -> None:
-    """The console in the hero, Ponos in small under it, the decision drawn apart in the loop.
+def test_the_console_opens_on_its_film_with_ponos_going_round_under_it() -> None:
+    """The film is the first tab of the Console section, the decision drawn apart in the loop.
 
-    A grey card with the robot made the first screen; the console itself only
-    came on the second, and on a phone the robot fell below the fold. The hero
-    now shows the console filmed, and Ponos under it going round idle, working,
-    success from the film's own clock — resting on success without script or
-    motion. The loop under it draws its third gesture, yours, apart — the
-    console's own two buttons named in it.
+    It was the hero's picture until the scene took its place: « See it in action » leads to
+    it. Ponos under it goes round idle, working, success from the film's own clock — resting
+    on success without script or motion. The loop under it draws its third gesture, yours,
+    apart — the console's own two buttons named in it.
     """
     for file in (LANDING, DIST / "fr/index.html"):
         page = file.read_text(encoding="utf-8")
-        hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
-        assert 'class="flow' not in page, f"{file.name}: the hero's schema is back"
-        assert 'class="hero-bot"' not in hero, f"{file.name}: the robot's card is back"
-        figure = _searched(r'<figure class="hero-film" id="hero-figure" data-state="(\w+)"', hero)
-        assert figure.group(1) == "success", "without script, the hero is not at the result"
-        assert '<ponos-robot id="hero-bot" state="success"' in hero
-        assert hero.index('id="loop-film"') < hero.index('<ponos-robot id="hero-bot"'), (
+        console = page.split('<section id="console">', 1)[1].split("</section>", 1)[0]
+        tabs = re.findall(r'role="tab"[^>]*id="([\w-]+)"[^>]*aria-selected="(\w+)"', console)
+        assert tabs[0] == ("tab-film", "true"), f"{file.name}: the film is not the first tab"
+        assert [on for _, on in tabs[1:]] == ["false"] * 4, f"{file.name}: {tabs}"
+        panel = _searched(r'<div class="film" id="shot-film"[^>]*data-state="(\w+)"', console)
+        assert panel.group(1) == "success", "without script, the film is not at the result"
+        assert '<ponos-robot id="film-bot" state="success"' in console
+        assert console.index('id="loop-film"') < console.index('<ponos-robot id="film-bot"'), (
             "Ponos is not under the film"
         )
-        states = re.findall(r'<li data-for="(\w+)">', hero)
-        assert states == ["idle", "working", "success"], f"the hero's round: {states}"
+        states = re.findall(r'<li data-for="(\w+)">', console)
+        assert states == ["idle", "working", "success"], f"the film's round: {states}"
         script = page.split("<script>\n(function", 1)[1]
         assert "['idle', 'working', 'success']" in script, (
             "the robot no longer follows the film's three states"
@@ -263,14 +273,14 @@ def test_the_heros_picture_is_the_console_filmed_with_ponos_going_round_under_it
     assert 't("Validate and publish")' in bits and 't("Run again")' in bits
 
 
-def test_the_first_screen_shows_the_console_the_benefit_and_the_install() -> None:
-    """Title, one sentence, two buttons, one line, and the console filmed: nothing more.
+def test_the_first_screen_shows_the_scene_the_benefit_and_the_install() -> None:
+    """Title, one sentence, two buttons, one line, and the scene: nothing more.
 
     The hero said the same things the page says again under it: the count of pull
     requests, the install command. It keeps one sentence that names Claude Code;
     the main button copies the install command — on a phone, where nobody
     installs, it sends the link instead; *See it in action* is the second one,
-    and leads to the console right under it; one line says where it runs. The
+    and leads to the console's film right under it; one line says where it runs. The
     console is filmed by `scripts/film-console.mjs`, light and dark, in French on
     the French page and in English elsewhere. The page paints its poster — the
     theme's only, from the stylesheet — and fetches the film once loaded, started
@@ -304,7 +314,9 @@ def test_the_first_screen_shows_the_console_the_benefit_and_the_install() -> Non
         line = _searched(r'<p class="platforms">(.*?)</p>', hero).group(1)
         assert "MIT" in line and 'href="#windows"' in line, f"{file.name}: {line}"
         assert "data-pr" not in hero, f"{file.name}: the count is said twice"
-        video = _searched(r"<video\b[^>]*>", hero, re.S).group(0)
+        assert "<video" not in hero, f"{file.name}: the film is back in the hero"
+        console = page.split('<section id="console">', 1)[1].split("</section>", 1)[0]
+        video = _searched(r"<video\b[^>]*>", console, re.S).group(0)
         for attribute in ("muted", "loop", "playsinline", 'preload="none"'):
             assert re.search(rf"\s{attribute}(?=[\s>])", video), f"the film is not {attribute}"
         assert "autoplay" not in video, "the film starts before the page can ask about motion"
@@ -345,6 +357,45 @@ def test_the_first_screen_shows_the_console_the_benefit_and_the_install() -> Non
     )
 
 
+def test_the_heros_scene_tells_the_films_ticket_and_weighs_what_it_may() -> None:
+    """One ticket for the scene and the film, in five languages, for 250 KB at most.
+
+    The scene is WebGL, so what it falls back on is held here: the picture of each beat, in
+    each language, theme and shape of screen, light enough to be the first thing painted. The
+    cost and the numbers are the film's, and no colour is written in the scene.
+    """
+    for code, home in common.HOME_LANGS.items():
+        page = (DIST / home.folder / "index.html").read_text(encoding="utf-8")
+        hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
+        words = json.loads(
+            _searched(r'<script type="application/json">(.*?)</script>', hero, re.S).group(1)
+        )
+        assert words["request"] == "PR #42" and words["time"] == "6 min"
+        assert re.search(r"0[.,]84", words["cost"]), f"{code}: {words['cost']}"
+        assert words["id"] == ("SV-1" if code == "fr" else "LP-1"), "not the film's number"
+        told = _searched(r'<div class="stage" role="img" aria-label="([^"]+)"', hero).group(1)
+        for said in (words["title"], words["cost"], words["validate"], words["done"]):
+            assert said in html.unescape(told), f"{code}: the description does not say {said!r}"
+        beats = re.findall(r'<input type="radio" name="hero-step" value="(\w+)"', hero)
+        assert beats == ["write", "work", "approve"], f"{code}: {beats}"
+        for theme in ("light", "dark"):
+            for shape in ("", "-phone"):
+                for beat in (1, 2, 3):
+                    name = f"hero-{code}-{theme}{shape}-{beat}.webp"
+                    assert f"media/{name})" in page, f"{code}: {name} is not on the page"
+                    size = (DIST / "media" / name).stat().st_size
+                    assert size < 50_000, f"{name}: {size} bytes — scripts/shoot_hero.py"
+    weight = sum(len(gzip.compress(p.read_bytes())) for p in (DIST / "hero").iterdir())
+    assert weight < 250_000, f"the scene weighs {weight} bytes, compressed"
+    scene = (DIST / "hero/scene.js").read_text(encoding="utf-8")
+    assert not re.search(r"['\"]#[0-9a-fA-F]{3,8}['\"]|0x[0-9a-fA-F]{6}|rgba?\(", scene), (
+        "a colour is written in the scene rather than read from the tokens"
+    )
+    three = (DIST / "hero/three.js").read_text(encoding="utf-8")
+    version = _searched(r"^/\* three ([\d.]+), MIT", three).group(1)
+    assert f"three@{version}" in (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+
+
 def test_the_hero_ends_on_what_ponos_works_with_claude_code_alone_required() -> None:
     """Under the first screen, a row of what Ponos works with, each linked.
 
@@ -368,7 +419,7 @@ def test_the_hero_ends_on_what_ponos_works_with_claude_code_alone_required() -> 
         page = file.read_text(encoding="utf-8")
         hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
         row = hero.split('<div class="wrap works-with">', 1)[1]
-        assert hero.index('id="hero-figure"') < hero.index("works-with"), "the row is not under"
+        assert hero.index('id="hero-scene"') < hero.index("works-with"), "the row is not under"
         links = re.findall(r'<a href="([^"]+)"[^>]*>(?:<svg[^>]*>.*?</svg>)?([^<]+)</a>', row)
         assert {name: href for href, name in links} == pages, f"{file.name}: {links}"
         assert [name for _, name in links] == list(pages), f"{file.name}: {links}"

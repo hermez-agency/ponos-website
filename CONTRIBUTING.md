@@ -36,9 +36,38 @@ a guide added to the menu needs its name in `home/de.json`, `es.json` and `pt-BR
 and `fr` take theirs from the script and the pages themselves. A test fails if the landing
 pages' menu and the inner pages' differ.
 
+### The hero's scene
+
+The hero is one 3D scene, a ticket from the words to the yes: `public/hero/scene.js`, written by
+hand, which the page fetches once loaded. It reads the robot's shape, colours and faces from
+`mascot/ponos-robot.js`, the page's colours from `tokens.css`, and the words of its cards from the
+JSON in the figure, `{{(scene) …}}` in the template. The ticket is the film's: same title, same
+number, same cost — change one, change the other.
+
+The picture the page opens on, and keeps without WebGL, without script or under reduced motion, is
+shot from the scene. After a change to the scene, its words, the mascot or the tokens:
+
+```sh
+python3 scripts/build_blog.py --offline
+uv run python scripts/shoot_hero.py      # public/media/hero-<lang>-<theme>[-phone]-<beat>.webp
+```
+
+`public/hero/three.js` is Three.js 0.188.0 cut down to what `home/three.js` names, and is never
+edited. To build it again, in a folder of its own with `npm install three@0.188.0 esbuild@0.28.2`
+and a copy of `home/three.js`:
+
+```sh
+npx esbuild three.js --bundle --minify --format=esm --legal-comments=none \
+  "--banner:js=/* three 0.188.0, MIT (c) three.js authors - built from home/three.js, never edited: CONTRIBUTING.md */" \
+  --outfile=<site>/public/hero/three.js
+```
+
+A test holds the two files, compressed, under 250 KB.
+
 A language is one more entry in `HOME_LANGS` (its folder, its name in itself), its
 `og:locale` in `OG_LOCALES`, its month names in `MONTHS` and its `home/<code>.json`; the
-sitemap, the `hreflang` of every landing page and the language menu follow. Visitors
+sitemap, the `hreflang` of every landing page and the language menu follow; its pictures of the
+hero come from `scripts/shoot_hero.py`. Visitors
 are sent from `/` to their language by `LANGUAGE_SCRIPT` — `pt-BR`, then `pt`, then any
 `pt-…` —, and the menu keeps their choice.
 
