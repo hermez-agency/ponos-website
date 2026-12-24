@@ -2123,12 +2123,15 @@ _PROOF_JSON_LD = re.compile(r'^  "interactionStatistic": \{\n.*?^  \},\n', re.S 
 
 
 def proof_page(text: str, proof: Proof, lang: str) -> str:
-    """Les nombres et la date d'une page, là où un `data-pr` les marque, et son JSON-LD."""
+    """Les nombres, la date et la proportion d'une page, là où un `data-pr` les marque, et
+    son JSON-LD."""
 
     def tag(m: re.Match[str]) -> str:
         name, key = m.group(1), m.group(2)
         if key == "counted":
             return f'<time datetime="{proof.counted}" data-pr="counted">{_counted_on(proof.counted, lang)}</time>'
+        if key == "share":  # la barre de l'accueil : la feuille de style fait la division
+            return f'<span class="proof-share" style="--ponos: {proof.ponos}; --total: {proof.total}" data-pr="share" aria-hidden="true"></span>'
         value = {"ponos": proof.ponos, "total": proof.total}[key]
         if name == "data":
             return f'<data value="{value}" data-pr="{key}">{value}</data>'
