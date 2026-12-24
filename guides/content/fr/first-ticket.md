@@ -14,6 +14,8 @@ Dans un terminal :
 curl -LsSf https://the-ponos.app/install | sh
 ```
 
+L'adresse courte récupère [install.sh](https://github.com/hermez-agency/ponos/blob/main/install.sh) dans le dépôt et le lance : lis-le d'abord si tu veux. `gh` est facultatif à l'installation.
+
 L'installeur vérifie d'abord la machine et nomme d'un coup tout ce qui manque, chaque fois avec la commande qui l'installe. Lance-la, puis relance la ligne d'installation. Une fois passé, il installe la commande `ponos`, démarre le démon qui fait tourner les tickets et la console, et ouvre la console dans ton navigateur.
 
 {{film terminal-install | Un terminal lance la commande d'installation : la machine vérifiée, le dépôt cloné, l'environnement construit, la commande installée, puis ponos --version affiche la version. | La ligne d'installation et sa vraie sortie, puis `ponos --version`.}}

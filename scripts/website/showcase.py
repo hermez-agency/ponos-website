@@ -752,8 +752,9 @@ def _newsletter(lang: str) -> str:
     """La fin d'un article, sous le bloc d'installation : pour qui n'installe pas encore,
     la lettre des nouveautés (Brevo, `NEWSLETTER`), le flux Atom et GitHub Discussions.
 
-    Le même bloc que celui écrit en bas des accueils (`home/index.html`, `#newsletter`),
-    et le même script, `public/newsletter.js`, qui l'envoie et compte `newsletter-signup`.
+    La même lettre qu'en bas des accueils (`home/index.html`, `#newsletter`, qui n'en garde
+    qu'une ligne), et le même script, `public/newsletter.js`, qui l'envoie et compte
+    `newsletter-signup`.
     """
     w = WORDS[lang]
     more = w["news_more"].format(
@@ -2010,8 +2011,8 @@ def home_page(code: str, proof: Proof, template: str | None = None) -> str:
 
 # -- la preuve : les pull requests ouvertes par Ponos --------------------------------
 #
-# « 721 des 780 pull requests du dépôt » : le chiffre de l'accueil (le hero et la
-# section #handmade, en anglais et en français), de son JSON-LD, de llms.txt et du
+# « 721 des 780 pull requests du dépôt » : le chiffre de l'accueil (la
+# section #handmade), de son JSON-LD, de llms.txt et du
 # README. Une pull request est de Ponos quand sa branche commence par `ticket/` —
 # celle que le runner ouvre pour chaque ticket ; le total compte toutes celles du
 # dépôt, ouvertes, fermées ou fusionnées. Le build les recompte par l'API GitHub et

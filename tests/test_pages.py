@@ -263,20 +263,19 @@ def test_the_heros_picture_is_the_console_filmed_with_ponos_going_round_under_it
     assert 't("Validate and publish")' in bits and 't("Run again")' in bits
 
 
-def test_the_first_screen_shows_the_console_the_benefit_the_proof_and_the_install() -> None:
-    """Title, what it brings, the console, the proof and the install, above the fold.
+def test_the_first_screen_shows_the_console_the_benefit_and_the_install() -> None:
+    """Title, one sentence, two buttons, one line, and the console filmed: nothing more.
 
-    The hero said « a harness around Claude Code », its main button only
-    scrolled to the loop, and the console came on the second screen. Now: the
-    benefit under the title, Claude Code still named; the main button copies
-    the install command — on a phone, where nobody installs, it sends the link
-    instead; *See it in action* is the second one; the proof in one line under
-    them, the same count as the band's, without GitHub's stars; and the
-    console, filmed by `scripts/film-console.mjs`, light and dark, in French on
-    the French page and in English elsewhere. The page
-    paints its poster — the theme's only, from the stylesheet — and fetches the
-    film once loaded, started by the script, never by an `autoplay` the
-    browser would honour before the page could ask whether motion is welcome.
+    The hero said the same things the page says again under it: the count of pull
+    requests, the install command. It keeps one sentence that names Claude Code;
+    the main button copies the install command — on a phone, where nobody
+    installs, it sends the link instead; *See it in action* is the second one,
+    and leads to the console right under it; one line says where it runs. The
+    console is filmed by `scripts/film-console.mjs`, light and dark, in French on
+    the French page and in English elsewhere. The page paints its poster — the
+    theme's only, from the stylesheet — and fetches the film once loaded, started
+    by the script, never by an `autoplay` the browser would honour before the
+    page could ask whether motion is welcome.
     """
     for file, prefix, film in (
         (LANDING, "", "en"),
@@ -285,7 +284,7 @@ def test_the_first_screen_shows_the_console_the_benefit_the_proof_and_the_instal
     ):
         page = file.read_text(encoding="utf-8")
         order = re.findall(r'<section\b[^>]*\bid="([^"]+)"', page)
-        assert order[:2] == ["top", "loop"], f"the loop no longer follows the hero: {order}"
+        assert order[:3] == ["top", "console", "loop"], f"the console left the hero: {order}"
         assert "board-demo" not in page and 'id="board"' not in page, "the schematic board is back"
         hero = page.split('<section class="hero" id="top">', 1)[1].split("</section>", 1)[0]
         assert "harness" not in hero and "harnais" not in hero, f"{file.name}: the old tagline"
@@ -297,15 +296,14 @@ def test_the_first_screen_shows_the_console_the_benefit_the_proof_and_the_instal
             ("btn-primary btn-lg send", "send-link"),
         ], f"{file.name}: the main button is not the install: {buttons}"
         assert re.search(
-            r'<a class="btn btn-outline btn-lg" href="#loop" data-umami-event="see-in-action"', cta
+            r'<a class="btn btn-outline btn-lg" href="#console" data-umami-event="see-in-action"',
+            cta,
         ), f"{file.name}: See it in action is not the second button"
         assert 'href="mailto:?subject=' in cta and "the-ponos.app%2Finstall" in cta
         assert "navigator.share" in page, "a phone does not get the share sheet"
-        proof = _searched(r'<p class="proof-line">(.*?)</p>', hero).group(1)
-        band = page.split('<section id="handmade"', 1)[1]
-        figure = _searched(r'<div class="proof-figure">\s*<b><data value="(\d+)"', band).group(1)
-        assert re.search(rf"\b{figure}\b", proof) and "MIT" in proof, f"{file.name}: {proof}"
-        assert "star" not in proof.lower() and "étoile" not in proof.lower()
+        line = _searched(r'<p class="platforms">(.*?)</p>', hero).group(1)
+        assert "MIT" in line and 'href="#windows"' in line, f"{file.name}: {line}"
+        assert "data-pr" not in hero, f"{file.name}: the count is said twice"
         video = _searched(r"<video\b[^>]*>", hero, re.S).group(0)
         for attribute in ("muted", "loop", "playsinline", 'preload="none"'):
             assert re.search(rf"\s{attribute}(?=[\s>])", video), f"the film is not {attribute}"
@@ -388,24 +386,23 @@ def test_the_hero_ends_on_what_ponos_works_with_claude_code_alone_required() -> 
             assert 'fill="currentColor"' in svg and 'aria-hidden="true"' in svg, svg
 
 
-def test_the_proof_that_ponos_builds_ponos_comes_right_after_the_loop() -> None:
-    """Made by Ponos himself, with a number, under the loop rather than after the FAQ.
+def test_the_proof_that_ponos_builds_ponos_comes_before_the_price() -> None:
+    """Made by Ponos himself, with a number, before the price rather than after the FAQ.
 
     The claim at the bottom of the page, in words only, was read by nobody. It
-    comes third, the same count in both languages, and says when it was counted:
-    a number on a public page is one somebody may check.
+    follows what Ponos does, the same count in both languages, and says when it
+    was counted: a number on a public page is one somebody may check.
     """
     counts = []
     for file in (LANDING, DIST / "fr/index.html"):
         page = file.read_text(encoding="utf-8")
         order = re.findall(r'<section\b[^>]*\bid="([^"]+)"', page)
-        assert order[:3] == ["top", "loop", "handmade"], f"{file.name}: the proof moved: {order}"
+        assert order == ["top", "console", "loop", "tasks", "handmade", "cost", "install"], (
+            f"{file.name}: the sections moved: {order}"
+        )
         proof = page.split('<section id="handmade"', 1)[1].split("</section>", 1)[0]
         figure = int(
             _searched(r"<div class=\"proof-figure\">\s*<b><data value=\"(\d+)\"", proof).group(1)
-        )
-        assert re.search(rf"\b{figure}\b", proof.split("</div>", 1)[1]), (
-            "the figure is not the one the paragraph says"
         )
         said = re.sub(r"<[^>]+>", "", proof)  # the numbers and the date sit in tags the build fills
         assert re.search(r"(?:Counted on|Compté le) \d{1,2} \w+ 20\d\d", said), (
@@ -453,7 +450,11 @@ def test_the_site_serves_the_installer_at_a_short_address() -> None:
         page = file.read_text(encoding="utf-8")
         assert "raw.githubusercontent.com" not in page, f"{file.name} still shows the long address"
         assert page.count("<code>curl -LsSf https://the-ponos.app/install | sh</code>") == 1
-        assert '<code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code>' in page
+        # The hero copies it and does not show it: the install section does, once.
+        assert (
+            '<code id="install-cmd" hidden>curl -LsSf https://the-ponos.app/install | sh</code>'
+            in page
+        )
 
 
 def test_the_site_answers_the_icons_a_browser_asks_for_and_a_page_of_its_own_for_a_lost_one() -> (
