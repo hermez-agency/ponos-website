@@ -16,7 +16,7 @@ header.nav .btn-ghost { color: var(--muted-foreground); }
 header.nav .btn-ghost:hover, header.nav [aria-current], header.nav [open] > .btn-ghost { color: var(--foreground); }
 header.nav .lang-switch { font-weight: 600; }
 header.nav .nav-install { background: var(--primary); color: var(--primary-foreground); }
-header.nav .nav-install:hover { background: color-mix(in srgb, var(--primary) 85%, transparent); }
+header.nav .nav-install:hover { background: color-mix(in srgb, var(--primary) 80%, transparent); }
 .dark header.nav .nav-install { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 45%, transparent); color: color-mix(in oklab, var(--primary) 25%, white); }
 .dark header.nav .nav-install:hover { background: color-mix(in oklab, var(--primary) 55%, transparent); }
 header.nav summary { list-style: none; cursor: pointer; }
@@ -30,7 +30,7 @@ header.nav summary:focus-visible { outline: 2px solid var(--ring); outline-offse
 .nav-drop-panel, .lang-menu-panel {
   position: absolute; top: calc(100% + .375rem); z-index: 60; min-width: 15rem; max-height: min(70vh, 32rem); overflow-y: auto;
   margin: 0; padding: .375rem; list-style: none; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: 0 12px 32px rgb(0 0 0 / .12);
+  background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: 0 12px 28px -6px rgb(var(--shadow-color) / calc(var(--shadow-strength) * 1.2));
 }
 .nav-drop-panel { left: 0; }
 .lang-menu-panel { right: 0; min-width: 12rem; }

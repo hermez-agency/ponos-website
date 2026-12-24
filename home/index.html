@@ -140,9 +140,9 @@
     document.documentElement.classList.toggle("dark", kept !== "light");
   } catch (error) { document.documentElement.classList.add("dark"); /* storage switched off: dark, the default */ }
 </script>
-<!-- The colours, the faces and the radius are Brand Assets' theme and the
-     console's tokens, written here by its build: frontend/src/theme.css and
-     frontend/src/tokens.css. Nothing below names a colour. -->
+<!-- The colours, the faces and the radius are Brand Assets' theme
+     (brand/hermez.css) and the console's tokens, joined here by the build.
+     Nothing below names a colour. -->
 <link rel="stylesheet" href="tokens.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5/index.css" rel="stylesheet">
@@ -221,7 +221,7 @@
   .dark .card { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent); }
   .card > * { padding-inline: 1.5rem; }
   .card-header { display: grid; gap: .375rem; }
-  .card-title { font: 500 1.0625rem/1.25 var(--typeface-heading); margin: 0; }
+  .card-title { font: 500 1rem/1.25 var(--typeface-heading); margin: 0; }
 
   /* -- tabs -- */
   .tabs-list {
@@ -257,7 +257,6 @@
      phone), 40 and under inside one, so what belongs together is seen to. */
   section { padding: 8rem 0 0; }
   .sec-head { max-width: 680px; margin-bottom: 2.5rem; }
-  h1, h2, h3 { font-family: var(--typeface-heading); letter-spacing: var(--heading-tracking); font-weight: var(--heading-weight); }
   h1, h2 { text-wrap: balance; }
   p { text-wrap: pretty; }
   h2 { font-size: clamp(1.875rem, 4vw, 2.5rem); line-height: 1.1; margin: 0; }
@@ -541,9 +540,10 @@
   .newsletter-text p { margin: .25rem 0 0; color: var(--muted-foreground); }
   .newsletter-form { display: flex; gap: .5rem; }
   .newsletter-form input {
-    flex: 1; min-width: 0; height: 2.5rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius);
-    background: var(--background); color: var(--foreground); font: inherit; font-size: 1rem;
+    flex: 1; min-width: 0; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: var(--radius);
+    background: color-mix(in srgb, var(--input) 50%, transparent); color: var(--foreground); font: inherit; font-size: 1rem;
   }
+  .newsletter-form input::placeholder { color: var(--muted-foreground); opacity: 1; }
   .newsletter-form input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent); }
   .newsletter-form button:disabled { opacity: .6; cursor: progress; }
   .newsletter-status { margin: .5rem 0 0; font-size: 1rem; font-weight: 500; }
@@ -553,6 +553,7 @@
   .foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; font-size: .875rem; color: var(--muted-foreground); }
   .foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
   .foot a { text-decoration: none; }
+  .foot .signature { font-family: var(--typeface-heading); font-weight: 500; color: var(--foreground); text-underline-offset: 4px; }
   .foot a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
 
   ponos-robot { display: inline-block; aspect-ratio: 1; vertical-align: middle; }
@@ -932,7 +933,7 @@
 
 <footer>
   <div class="wrap foot">
-    <div>{{Ponos — MIT licence · © 2026 <a href="https://hermez.dev" target="_blank" rel="noopener">A Hermez product</a>}}</div>
+    <div>{{Ponos — MIT licence}} · © 2026 <a class="signature" href="https://hermez.dev" lang="en">A Hermez product</a></div>
     <nav aria-label="{{Elsewhere}}">
       <a href="product/">{{Product}}</a>
       <a href="guides/">{{Guides}}</a>

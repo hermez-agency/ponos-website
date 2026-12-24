@@ -10,7 +10,7 @@ help center, la sécurité, les pages légales, la documentation et le changelog
 ## Construire
 
 Python 3.11+, sans rien installer. La documentation, le changelog, la mascotte et les jetons
-viennent d'un clone de Ponos, que nomme son fichier `site.toml` :
+de la console viennent d'un clone de Ponos, que nomme son fichier `site.toml` :
 
 ```sh
 git clone --depth 1 https://github.com/hermez-agency/ponos .ponos-source
@@ -28,6 +28,7 @@ uv sync
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run pytest                            # construit dist/ puis le lit
 python3 scripts/check-links.py           # les liens du site ; --external pour ceux des autres
+node scripts/brand-sync.mjs check        # le thème, contre Brand Assets ; `sync` le met à jour
 ```
 
 Les mesures sur téléphone ouvrent le Chrome de la machine, ou le Chromium de Playwright

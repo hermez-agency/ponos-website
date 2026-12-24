@@ -11,7 +11,7 @@ Le site de Ponos, `the-ponos.app`. `README.md` dit comment le construire et le v
   vitrine (`showcase.py`), la documentation (`documentation.py`) et le changelog
   (`changelog.py`), qui ne se lisent pas entre eux.
 - **Chez Ponos** (`hermez-agency/ponos`) : `guide/` et `CONTRIBUTING.md` (la documentation),
-  `CHANGELOG.md` et `changelog/`, la mascotte, les jetons de la console, les images du guide
+  `CHANGELOG.md` et `changelog/`, la mascotte, les jetons propres à la console, les images du guide
   et du README.
 - **Entre les deux, une seule porte : `site.toml`**, dans Ponos, qui nomme chaque fichier
   qu'il fournit. `scripts/website/source.py` est seul à le lire, dans le clone que nomme
@@ -33,8 +33,12 @@ Le site de Ponos, `the-ponos.app`. `README.md` dit comment le construire et le v
   changée dans le gabarit fait échouer le build tant qu'une langue ne la porte pas.
 - Un article, un comparatif, un cas d'usage, une page produit, un guide ou une question
   d'aide s'ajoute dans les sources, jamais dans `public/`.
-- Les couleurs, polices, rayons et ombres sont les jetons de Brand Assets, que Ponos
-  fournit (`tokens.css`) : le site n'en nomme aucun à lui.
+- Les couleurs, polices, rayons et ombres sont les jetons de Brand Assets (`tokens.css`) : le
+  site n'en nomme aucun à lui. `brand/hermez.css` et `scripts/brand-sync.mjs` sont écrits par
+  `node scripts/brand-sync.mjs sync`, jamais à la main ; un écart voulu se déclare, avec sa
+  raison, dans `brand-assets.json`, et la CI refuse les autres.
+- Les boutons, champs, cartes et la signature « A Hermez product » (en anglais dans toutes les
+  langues) sont ceux de Brand Assets recopiés en CSS : le site n'a ni React, ni Base UI, ni Radix.
 - Les captures et films de la console se font **depuis Ponos**, qui fait tourner la console :
   `scripts/film-console.mjs`, `shoot-product.mjs`, `shoot-safety.mjs`,
   `shoot-use-cases.mjs`. Leur sortie va dans `public/…/media/`.

@@ -1,0 +1,28 @@
+{
+  "items": ["hermez", "hermez-sync"],
+  "style": "brand/hermez.css",
+  "overrides": [
+    {
+      "file": "brand/ui/cn.ts",
+      "reason": "Dépendance de l'item hermez, sans usage ici : le site n'a ni React ni Tailwind (le fichier est ignoré par git)"
+    },
+    {
+      "reason": "Bouton, badge, carte, onglets, champ et signature sont recopiés en classes CSS dans home/index.html, public/blog/blog.css, public/nav.css et public/404.html : leurs items sont des composants React. L'outil ne les compare pas ; une nouvelle version se reprend à la main"
+    },
+    {
+      "reason": "Sur téléphone, les boutons et les champs d'adresse font 44 px de haut (36 px dans Brand Assets), et les champs de texte gardent 16 px : la cible du pouce, et pas de zoom d'iOS"
+    },
+    {
+      "reason": "Le pied de page garde ses colonnes de liens, dont le site a besoin ; seule la signature « A Hermez product » vient de hermez-footer"
+    },
+    {
+      "reason": "Space Grotesk vient de jsDelivr (le paquet Fontsource de Brand Assets), faute de node_modules ; Outfit n'est pas chargée, aucune page n'affiche le logotype Hermez"
+    },
+    {
+      "reason": "Le logo et la mascotte de Ponos viennent du dépôt Ponos (site.toml), dont Brand Assets recopie le sien"
+    },
+    {
+      "reason": "public/blog/blog.css suit le composant Article de Brand Assets, qui n'est pas encore publié dans le registry"
+    }
+  ]
+}

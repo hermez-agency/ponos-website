@@ -838,7 +838,7 @@ def test_every_built_page_has_the_product_menu_and_the_full_footer() -> None:
             assert f'href="/{"fr/" if french else ""}{href}"' in header, f"{name}: {href}"
         assert header.count('class="nav-drop"') == 3, f"{name}: Product, Guides, Resources"
         footer = text.rsplit("<footer>", 1)[1]
-        assert ("Un produit Hermez" if french else "A Hermez product") in footer, name
+        assert "A Hermez product" in footer, f"{name}: the signature is English in every language"
         for href in ("product/", "guides/", "help/questions/", "changelog/"):
             assert f'{"fr/" if french else ""}{href}"' in footer, f"{name}: footer {href}"
     for landing in sorted(DIST.glob("*index.html")) + sorted(DIST.glob("*/index.html")):

@@ -689,7 +689,7 @@ def test_the_french_landing_page_answers_the_english_one() -> None:
             assert f'<link rel="alternate" hreflang="{lang}" href="{url}">' in page
         assert 'hreflang="x-default" href="https://the-ponos.app/"' in page
     assert 'href="fr/"' in english and 'href="../"' in french, "the language switch is missing"
-    assert "Un produit Hermez" in french and "A Hermez product" in english
+    assert "A Hermez product" in french and "A Hermez product" in english
     assert "Écris le ticket. <span>Il revient fait.</span>" in french
     sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
     for url in ("https://the-ponos.app/", "https://the-ponos.app/fr/"):
@@ -706,9 +706,12 @@ def test_the_french_landing_page_answers_the_english_one() -> None:
 
 
 def test_the_site_is_drawn_with_brand_assets_tokens_and_no_colour_of_its_own() -> None:
-    """One theme, Brand Assets', taken from Ponos: the home names no colour and no face of its own."""
+    """One theme, Brand Assets', from its registry: the home names no colour and no face of its own."""
     page = LANDING.read_text(encoding="utf-8")
     assert '<link rel="stylesheet" href="tokens.css">' in page, "the site does not load the tokens"
+    tokens = (DIST / "tokens.css").read_text(encoding="utf-8")
+    assert tokens.count("@theme") == 1, "the console's copy of the theme is served over the site's"
+    assert "--subtype-bug" in tokens, "what Ponos builds on the theme is missing"
     style = page.split("<style>", 1)[1].split("</style>", 1)[0]
     stray = re.findall(r"#[0-9a-fA-F]{3,8}\b", style)
     assert not stray, f"the site names colours of its own: {stray}"
