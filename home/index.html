@@ -152,12 +152,12 @@
      badge, card, tabs — recopied as plain classes.
 
      A rhythm rather than a pile: one grid of cards (the four kinds of task),
-     and around it a film, two bands of the opposite theme (the proof, the
-     install), a large screenshot, three large figures. The details have their
-     pages in /product/, /guides/ and /docs/: the home says and links. One bold
-     fragment per paragraph, or nothing stands out. Orange is for the main
-     actions; a link in a sentence or with a « → » is underlined, in the
-     colour of its text. */
+     and around it a film, one very large number (the proof), a large
+     screenshot, three large figures, one panel (the install). The details have
+     their pages in /product/, /guides/ and /docs/: the home says and links. One
+     bold fragment per paragraph, or nothing stands out. Orange is for the main
+     actions and for the proof's number; a link in a sentence or with a « → »
+     is underlined, in the colour of its text. */
   /* The radii and the shadows are Brand Assets' (`tokens.css`), named by its
      `@theme`, which a browser drops: written again here, as it computes them. */
   :root { color-scheme: light; --wrap: 1120px; --radius-md: calc(var(--radius) * 0.8); --radius-xl: calc(var(--radius) * 1.4);
@@ -253,24 +253,6 @@
   /* -- label, as the console's cards title their figures -- */
   .label { font: 500 .8125rem/1.4 var(--typeface-mono); color: var(--muted-foreground); }
 
-  /* -- the opposite theme, for a band: the page's ink becomes its ground, so a
-     dark page gets a light band and a light one a dark band. `--ink`, `--paper`
-     and `--brand` are the page's own, read before the band turns them round;
-     the orange is mixed towards the text of the page it sits on, or it would
-     not hold its contrast. -- */
-  :root { --ink: var(--foreground); --paper: var(--background); --brand: var(--primary); }
-  .invert {
-    --background: var(--ink); --foreground: var(--paper); --card-foreground: var(--paper);
-    --card: color-mix(in srgb, var(--ink) 92%, var(--paper));
-    --muted: color-mix(in srgb, var(--ink) 88%, var(--paper));
-    --muted-foreground: color-mix(in srgb, var(--paper) 82%, var(--ink));
-    --border: color-mix(in srgb, var(--paper) 20%, var(--ink));
-    --input: color-mix(in srgb, var(--paper) 40%, var(--ink));
-    --primary: color-mix(in srgb, var(--brand) 60%, var(--paper));
-    --primary-foreground: var(--ink); --ring: var(--primary);
-    background: var(--background); color: var(--foreground);
-  }
-
   /* -- sections -- */
   section { padding: 3rem 0 0; }
   .sec-head { max-width: 680px; margin-bottom: 2rem; }
@@ -325,26 +307,6 @@
     .cta { margin-top: 1.125rem; }
     .proof-line { margin-top: .75rem; font-size: .8125rem; }
   }
-  /* The command on one line, on a phone too: the short address the site
-     serves (docs/install) keeps it short enough, and a narrower screen
-     scrolls it sideways rather than breaking it over four lines. */
-  .install {
-    display: flex; align-items: center; gap: .625rem; margin-top: 1.25rem; max-width: 36rem;
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .375rem .375rem .375rem 1rem;
-    font: .8125rem/1.6 var(--typeface-mono); box-shadow: var(--shadow-sm);
-  }
-  .install .p { color: var(--muted-foreground); user-select: none; }
-  .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; border: 0; padding: 0; font-size: inherit; scrollbar-width: none; }
-  .install.wide { max-width: none; margin-top: 0; }
-  /* On a phone the line takes the whole width, without its prompt, and Copy
-     goes under it: beside it, the command would be cut. */
-  @media (max-width: 480px) {
-    .install { flex-wrap: wrap; gap: .5rem; padding: .625rem .75rem; font-size: .6875rem; }
-    .install .p { display: none; }
-    .install code { flex: 1 1 100%; }
-    .install .btn { width: 100%; }
-  }
-
   /* The hero's picture: the console itself, filmed by scripts/film-console.mjs,
      in the page's language when the console speaks it, else in English, the light
      film or the dark one as the page is. Its poster is the first paint; the
@@ -427,17 +389,21 @@
   .step.key h3 { font-size: 1.1875rem; }
   .step.key a { font-weight: 500; }
 
-  /* -- 3. the proof, right under the loop: a band of the opposite theme, and the
-     number counted on the repository rather than written from memory -- */
-  .band { margin-top: 3rem; padding: 2.5rem 0; }
-  .proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 3.5rem; align-items: center; }
+  /* -- 3. the proof, right under the loop: no box, the number carries the
+     section, counted on the repository rather than written from memory. The
+     line under it is that count drawn: Ponos's share of all the pull requests,
+     from the two numbers the build writes on it. -- */
+  #handmade, #handmade + section { padding-top: 4.5rem; }
+  .proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem 4rem; align-items: center; }
   @media (max-width: 760px) { .proof { grid-template-columns: minmax(0, 1fr); } }
   .proof-figure { display: grid; justify-items: start; }
-  .proof-figure b { font: var(--heading-weight) clamp(5rem, 13vw, 9rem)/.95 var(--typeface-heading); letter-spacing: var(--heading-tracking); }
-  .proof-figure span { font-size: 1rem; font-weight: 500; }
+  .proof-figure b { font: var(--heading-weight) clamp(6rem, 17vw, 12.5rem)/.9 var(--typeface-heading); letter-spacing: var(--heading-tracking); color: var(--primary); }
+  .proof-share { justify-self: stretch; height: .375rem; margin: 1.25rem 0 .75rem; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 16%, var(--background)); overflow: hidden; }
+  .proof-share::before { content: ""; display: block; height: 100%; width: calc(var(--ponos) / var(--total) * 100%); background: var(--primary); }
+  .proof-figure span:not(.proof-share) { font-size: 1rem; font-weight: 500; }
   .proof p { margin: .75rem 0 0; font-size: 1.125rem; max-width: 40rem; }
   .proof p b { font-weight: 700; }
-  .proof .foot-note { font-size: .9375rem; }
+  .proof .foot-note { font-size: .9375rem; color: var(--muted-foreground); }
 
   /* -- 4. what it does: one card per type of ticket, an example ticket in each -- */
   .task { gap: 1rem; }
@@ -491,15 +457,29 @@
   .price p { margin: .375rem 0 0; font-size: .9375rem; }
   .price-links { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 2rem 0 0; }
 
-  /* -- 7. install -- */
-  #install { padding-top: 0; }
-  .install-band { margin-top: 3rem; padding: 2.5rem 0; }
-  .install-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem 3.5rem; align-items: center; }
-  @media (max-width: 860px) { .install-in { grid-template-columns: minmax(0, 1fr); } }
-  .install-in .sec-head { margin: 0; }
+  /* -- 7. install: the page's last action, in one panel as wide as the column,
+     the command the loudest thing in it. On a narrower screen Copy goes under
+     the command, without its prompt: beside it, the command would be cut. -- */
+  #install { padding-top: 4.5rem; }
+  .install-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 3rem; }
+  .install {
+    display: flex; align-items: center; gap: 1rem; padding: .75rem .75rem .75rem 1.5rem;
+    background: var(--background); border: 1px solid var(--input); border-radius: var(--radius);
+    font: 1.125rem/1.6 var(--typeface-mono);
+  }
+  .install .p { color: var(--muted-foreground); user-select: none; }
+  .install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: none; border: 0; padding: 0; font-size: inherit; scrollbar-width: none; }
+  @media (max-width: 860px) {
+    .install-panel { padding: 1.5rem 1.25rem; }
+    .install { flex-wrap: wrap; gap: .75rem; padding: .75rem; font-size: .875rem; }
+    .install .p { display: none; }
+    .install code { flex: 1 1 100%; }
+    .install .btn { width: 100%; }
+  }
   .install-source { margin: .625rem 0 0; font-size: .875rem; }
-  .install-more { margin: 1.25rem 0 0; padding: 0; list-style: none; font-size: .9375rem; }
-  .install-more li { border-top: 1px solid var(--border); padding: .625rem 0; scroll-margin-top: 76px; }
+  .install-more { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; font-size: .9375rem; }
+  .install-more li { border-top: 1px solid var(--border); padding: .875rem 0 0; scroll-margin-top: 76px; }
+  @media (max-width: 860px) { .install-more { grid-template-columns: minmax(0, 1fr); gap: .875rem; } }
   /* The questions and, beside them, the letter for whoever is not ready. */
   .end { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; margin-top: 3rem; }
   @media (max-width: 900px) { .end { grid-template-columns: minmax(0, 1fr); } }
@@ -554,8 +534,8 @@
   @media (max-width: 640px) {
     section { padding-top: 2.75rem; }
     .hero { padding-top: 1rem; }
-    .band { margin-top: 2.75rem; padding: 2.5rem 0; }
-    .install-band, .end { margin-top: 2.75rem; }
+    #handmade, #handmade + section, #install { padding-top: 3.5rem; }
+    .end { margin-top: 2.75rem; }
     /* The example ticket says again what the card's title and text say: the
        phone does without it. */
     .task .ask { display: none; }
@@ -711,10 +691,11 @@
   </div>
 </section>
 
-<section id="handmade" class="band invert">
+<section id="handmade">
   <div class="wrap proof">
     <div class="proof-figure">
       <b><data data-pr="ponos"></data></b>
+      <span class="proof-share" data-pr="share" aria-hidden="true"></span>
       <span>{{of the repository’s <data data-pr="total"></data> pull requests}}</span>
     </div>
     <div>
@@ -849,26 +830,24 @@
 </section>
 
 <section id="install">
-  <div class="invert band install-band">
-    <div class="wrap install-in">
-      <div class="sec-head">
+  <div class="wrap">
+    <div class="install-panel">
+      <div class="sec-head split">
         <span class="label">{{Installation}}</span>
         <h2>{{One command.}}</h2>
         <p>{{It checks what your machine has, says what is missing and how to install it, starts Ponos and opens its console in your browser. Everything after that happens there.}}</p>
       </div>
-      <div>
-        <div class="install wide">
-      <span class="p" aria-hidden="true">$</span>
-      <code>curl -LsSf https://the-ponos.app/install | sh</code>
-      <button class="btn btn-outline btn-sm" type="button" aria-label="{{Copy the install command}}">{{Copy}}</button>
-    </div>
-    <p class="install-source">{{The short address fetches <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh">install.sh</a> from the repository and runs it — read it first if you like.}}</p>
-        <ul class="install-more">
-          <li>{{It needs <code>python3</code> ≥ 3.11, <code>git</code> and <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>, which the installer offers to install. <code>gh</code> is optional.}}</li>
-          <li id="windows">{{On Windows, through WSL: the same command. <a href="docs/installation/#on-windows-through-wsl">The three steps →</a>}}</li>
-          <li id="server">{{On a server, with Dokploy or Docker. <a href="product/dokploy/">Ponos on a server →</a>}}</li>
-        </ul>
+      <div class="install">
+        <span class="p" aria-hidden="true">$</span>
+        <code>curl -LsSf https://the-ponos.app/install | sh</code>
+        <button class="btn btn-primary btn-lg" type="button" aria-label="{{Copy the install command}}">{{Copy}}</button>
       </div>
+      <p class="install-source">{{The short address fetches <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh">install.sh</a> from the repository and runs it — read it first if you like.}}</p>
+      <ul class="install-more">
+        <li>{{It needs <code>python3</code> ≥ 3.11, <code>git</code> and <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>, which the installer offers to install. <code>gh</code> is optional.}}</li>
+        <li id="windows">{{On Windows, through WSL: the same command. <a href="docs/installation/#on-windows-through-wsl">The three steps →</a>}}</li>
+        <li id="server">{{On a server, with Dokploy or Docker. <a href="product/dokploy/">Ponos on a server →</a>}}</li>
+      </ul>
     </div>
   </div>
 

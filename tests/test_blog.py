@@ -611,6 +611,7 @@ def test_every_place_that_shows_the_proof_takes_it_from_the_build() -> None:
         assert str(proof.total) not in re.findall(r'data-pr="\w+"[^>]*>([^<]*)<', moved)
         for value in (other.ponos, other.total):
             assert f">{value}<" in moved, f"{path.name}: {value}"
+        assert f'style="--ponos: {other.ponos}; --total: {other.total}" data-pr="share"' in moved
         if path.suffix != ".html":
             continue
         assert f'datetime="{other.counted}" data-pr="counted"' in moved
