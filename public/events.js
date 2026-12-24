@@ -120,4 +120,10 @@
       if (!question.open) track('faq-open', { question: question.id });
     }
   }, true);
+
+  /* A beat of the hero chosen by hand — its label, an arrow, a finger across the
+     scene: all of them end on the same radio button. The film's own turns do not. */
+  document.addEventListener('change', function (event) {
+    if (event.target.matches('#hero-scene input')) track('hero-step', { to: event.target.value });
+  });
 })();

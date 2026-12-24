@@ -38,6 +38,9 @@ Le site de Ponos, `the-ponos.app`. `README.md` dit comment le construire et le v
 - Les captures et films de la console se font **depuis Ponos**, qui fait tourner la console :
   `scripts/film-console.mjs`, `shoot-product.mjs`, `shoot-safety.mjs`,
   `shoot-use-cases.mjs`. Leur sortie va dans `public/…/media/`.
+- La scène 3D du hero est `public/hero/scene.js` ; ses images fixes en sont tirées par
+  `scripts/shoot_hero.py`, à relancer quand la scène, ses mots, la mascotte ou les jetons
+  changent. `public/hero/three.js` est généré : ne l'édite pas (CONTRIBUTING.md).
 - Un événement Umami s'ajoute à `notes/site-events.md`, et ne se renomme jamais.
 - Un lien du site vers la documentation vise `/docs/…`, jamais `blob/main/guide/`.
 - Les textes légaux (`blog/legal/`) engagent Hermez : l'agence les relit avant fusion, et la

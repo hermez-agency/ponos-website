@@ -307,3 +307,102 @@ def test_the_root_sends_each_browser_to_its_language_and_keeps_the_visitors_choi
     assert landing_for(["ja", "it"]) == "/"
     assert landing_for(["de"], kept="pt-BR") == "/pt-br/"
     assert landing_for(["de"], kept="en") == "/"
+
+
+@contextmanager
+def _hero(*args: str, **context: Any) -> Iterator[Any]:
+    """The English home, opened, with Umami's calls kept in `window.sent`."""
+    from playwright.sync_api import sync_playwright
+
+    with _served() as origin, sync_playwright() as playwright:
+        chromium = launch(playwright, args=list(args))
+        try:
+            page = chromium.new_context(**context).new_page()
+            page.route(
+                "**/*",
+                lambda route: (
+                    route.continue_() if route.request.url.startswith(origin) else route.abort()
+                ),
+            )
+            page.add_init_script(
+                "localStorage.setItem('ponos-lang', 'en'); window.sent = [];"
+                " window.umami = { track: (name, data) => window.sent.push([name, data]) }"
+            )
+            page.goto(f"{origin}/", wait_until="load")
+            yield page
+        finally:
+            chromium.close()
+
+
+PICTURE = """() => getComputedStyle(document.querySelector('.still')).backgroundImage
+  .match(/hero-en-[a-z-]+-(\\d)\\.webp/)[1]"""
+
+
+def _picture(page: Any) -> str:
+    return str(page.evaluate(PICTURE))
+
+
+def test_the_heros_labels_change_its_picture_without_the_scene() -> None:
+    """Without WebGL, without script, or when motion is unwelcome: three pictures, three labels."""
+    asked: dict[str, dict[str, Any]] = {
+        "no WebGL": {},
+        "reduced motion": {"reduced_motion": "reduce"},
+        "no script": {"java_script_enabled": False},
+    }
+    for case, context in asked.items():
+        args = ("--disable-gpu", "--disable-3d-apis") if case == "no WebGL" else ()
+        with _hero(*args, **context) as page:
+            page.wait_for_timeout(300)
+            assert page.locator(".hero-scene.live").count() == 0, f"{case}: the scene runs"
+            assert page.locator(".beats button").is_hidden(), f"{case}: a pause with nothing to"
+            read = case != "no script"  # the test's own script is refused with the page's
+            if read:
+                assert _picture(page) == "1", case
+            page.get_by_text("Ponos works", exact=True).click()
+            assert page.locator("[value=work]").is_checked(), case
+            page.keyboard.press("ArrowRight")
+            assert page.locator("[value=approve]").is_checked(), case
+            if read:
+                assert _picture(page) == "3", case
+                sent = page.evaluate("window.sent")
+                assert sent == [["hero-step", {"to": "work"}], ["hero-step", {"to": "approve"}]]
+
+
+def test_the_heros_scene_plays_waits_and_is_led_by_hand() -> None:
+    """The film of three beats: it goes on by itself, stops for a hand, and pauses.
+
+    It needs a graphics card, which the scene asks for: without one it keeps its pictures,
+    which the test above holds, and this one is skipped.
+    """
+    from playwright.sync_api import TimeoutError as Late
+
+    at = "parseFloat(document.getElementById('hero-scene').style.getPropertyValue('--at'))"
+    with _hero("--use-angle=gl-egl", "--ignore-gpu-blocklist") as page:
+        try:
+            page.wait_for_selector(".hero-scene.live", timeout=5000)
+        except Late:
+            pytest.skip("no graphics card to draw the scene")
+        assert page.evaluate("document.querySelector('.still').hidden")
+        toggle = page.locator(".beats button")
+        assert toggle.get_attribute("aria-label") == "Pause the scene"
+        before = page.evaluate(at)
+        page.wait_for_function(f"{at} > {before} + 0.05")
+        toggle.click()
+        page.wait_for_timeout(100)
+        held = page.evaluate(at)
+        page.wait_for_timeout(300)
+        assert page.evaluate(at) == held, "paused, the scene goes on"
+        assert toggle.get_attribute("aria-label") == "Play the scene"
+        toggle.press("ArrowRight")
+        assert page.locator("[value=work]").is_checked(), "the arrows do not lead the scene"
+        assert page.evaluate("window.sent") == [["hero-step", {"to": "work"}]]
+        page.wait_for_timeout(1500)
+        assert page.locator("[value=work]").is_checked(), "the beat asked for is not kept"
+        page.set_viewport_size({"width": 1024, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth") == 1024, "the scene is wide"
+        toggle.click()
+        page.wait_for_selector(".hero-scene.playing")
+        page.click("#theme-toggle")
+        assert page.locator(".hero-scene.live").count() == 1
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_selector(".hero-scene:not(.live) .still", state="visible")

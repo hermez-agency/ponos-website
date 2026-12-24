@@ -20,7 +20,8 @@ site's own words — a section, a question's id, the address of a link.
 | `copy-code` | *Copy* on any other code block | `place`: the section, or `faq` |
 | `film-play` | the console's film played by hand (the play button, or the toggle while paused) | `at`: the second it was at |
 | `film-pause` | the console's film paused by hand | `at`: the second it was at |
-| `see-in-action` | *See it in action* / *Le voir en action* — the hero's, or the one in the install block under an article (it leads to the landing page's film) | `place`: `hero` or `install` |
+| `hero-step` | a beat of the hero's scene chosen by hand: a label, an arrow key or a swipe — with the scene as on its still pictures | `to`: `write`, `work` or `approve` |
+| `see-in-action` | *See it in action* / *Le voir en action* — the hero's, or the one in the install block under an article (it leads to the landing page's film, the first tab of its *Console* section) | `place`: `hero` or `install` |
 | `language-switch` | a link to the page in the other language | `to`: `en` or `fr`; `place`: `header`, `footer` |
 | `theme-switch` | the light/dark button | `to`: `dark` or `light`; `place`: `header` |
 | `faq-open` | a question of the FAQ opened — the landing page's, or a comparison's or a use case's | `question`: its id (`stuck`, `pricing`, `on-windows`, `remote-access`; on a comparison or a use case, the question's slug) |
@@ -43,7 +44,8 @@ host, `tailscale.com` or `claude.com`. `url` is the address without its query
 string, a page of the site by its path.
 
 Automatic plays — the film starting when it scrolls into view, stopping when it
-leaves — are not events: only a hand on the film is.
+leaves — are not events, nor are the hero's beats following one another: only a
+hand is.
 
 To check them without sending anything to the real Umami: serve `docs/` under
 the `the-ponos.app` name and answer the tracker's `POST /api/nx` locally — a
