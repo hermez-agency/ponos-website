@@ -480,8 +480,8 @@ def test_the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there()
     Its pictures are the console's (`scripts/shoot-safety.mjs`, and the use cases'
     where the screen is the same), one per language and theme; it carries the
     breadcrumb and the FAQ a search engine reads, its twin, the install command,
-    and sits in the sitemap and llms.txt. The hero, the step where you decide and
-    the footer of each landing page lead there, and so does every built page's footer.
+    and sits in the sitemap and llms.txt. The step where you decide and the
+    footer of each landing page lead there, and so does every built page's footer.
     """
     pages = showcase.load_safety()
     sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
@@ -510,10 +510,9 @@ def test_the_safety_page_shows_what_it_claims_and_the_landing_pages_lead_there()
         assert f"<loc>{safety.url}</loc>" in sitemap and safety.url in llms
     for landing in ("dist/index.html", "dist/fr/index.html"):
         text = (ROOT / landing).read_text(encoding="utf-8")
-        hero = text.split('<section class="hero"', 1)[1].split("</section>", 1)[0]
         decide = text.split('<li class="step key">', 1)[1].split("</li>", 1)[0]
         footer = text.rsplit("<footer>", 1)[1]
-        for part, said in ((hero, "hero"), (decide, "the step you decide in"), (footer, "footer")):
+        for part, said in ((decide, "the step you decide in"), (footer, "footer")):
             assert 'href="safety/"' in part, f"{landing}: the {said} does not lead to /safety/"
     article = next((DIST / "blog").glob("*/index.html")).read_text(encoding="utf-8")
     assert 'href="/safety/"' in article.rsplit("<footer>", 1)[1]

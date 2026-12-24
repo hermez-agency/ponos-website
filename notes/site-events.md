@@ -30,7 +30,7 @@ site's own words — a section, a question's id, the address of a link.
 | `star` | *Star*, beside *Docs* in the header of every page (it leads to the repository; no `outbound` for it) | `place`: `header`, or `menu` in the menu of a home page on a phone |
 | `help-open` | a link to the help page (`/help/`, `/fr/help/`): the footer's *Help Ponos*, or the line under an article's install block | `place`: `footer` or `install` |
 | `help-gesture` | the button of a gesture on the help page — the click is the gesture, and ticks it in the browser (`ponos-help` in localStorage, never sent) | `gesture`: `star`, `linkedin`, `x`, `share`, `issue` or `pull-request` |
-| `community` | a link to GitHub Discussions, the community's space: *Community* in the header of every page (beside *Star*), in the menu of a home page on a phone, in the footer, and in the newsletter's block (it leads off the site; no `outbound` for it) | `place`: `header`, `menu`, `footer` or `newsletter` |
+| `community` | a link to GitHub Discussions, the community's space: *Community* in the header of every page (beside *Star*), in the menu of a home page on a phone, in the footer, and in the newsletter's block under an article (it leads off the site; no `outbound` for it) | `place`: `header`, `menu`, `footer` or `newsletter` |
 | `newsletter-signup` | the newsletter's form sent — at the bottom of a home page, or under an article — once Brevo has answered; never the address | `place`: `home` or `article`; `result`: `ok` (Brevo took it, the confirmation email is on its way) or `error` |
 | `chat-waitlist-signup` | the waiting list of Ponos Chat sent (`/chat/`, `/fr/chat/`), once Brevo has answered; never the address, nor the answer to « Do you already use Ponos? » | `result`: `ok` or `error` |
 

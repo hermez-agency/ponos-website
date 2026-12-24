@@ -87,7 +87,7 @@ them is read by the agency before it is merged, and where each fact comes from
 is kept in `notes/pages-legales-sources-2026-12.md`.
 
 The same build recounts the proof — « 721 of the repository's 780 pull requests »,
-in the hero and the *Made by Ponos himself* section of both landing pages, their
+in the *Made by Ponos himself* section of the landing pages, their
 JSON-LD (`interactionStatistic`) and `llms.txt`. A pull request is
 Ponos's when its branch starts with `ticket/`, the one the runner opens for a
 ticket; the total is every pull request of the repository, open, closed or merged.
@@ -226,7 +226,7 @@ page too. Its pictures are lines of their own:
 `node scripts/shoot-safety.mjs` on a throwaway board (a `[guards]` table, the refusals written
 into the journal, the vault's entries sealed with made-up values); `use-cases/code` is the
 use case's own picture, when the screen is the same. A picture missing in one language or
-theme stops the build. The hero, the step where you decide and the footer of the landing
+theme stops the build. The step where you decide and the footer of the landing
 pages link the page, and so does the footer of every page the script builds.
 
 ### The help page

@@ -151,9 +151,8 @@
      the same tokens, and the same shapes as its shadcn components — button,
      badge, card, tabs — recopied as plain classes.
 
-     A rhythm rather than a pile: one grid of cards (the four kinds of task),
-     and around it a film, one very large number (the proof), a large
-     screenshot, three large figures, one panel (the install). The details have
+     A rhythm rather than a pile: a film, a large screenshot, one grid of cards
+     (the four kinds of task), one very large number (the proof), three large figures, one panel (the install). The details have
      their pages in /product/, /guides/ and /docs/: the home says and links. One
      bold fragment per paragraph, or nothing stands out. Orange is for the main
      actions and for the proof's number; a link in a sentence or with a « → »
@@ -254,19 +253,18 @@
   .label { font: 500 .8125rem/1.4 var(--typeface-mono); color: var(--muted-foreground); }
 
   /* -- sections -- */
-  section { padding: 3rem 0 0; }
-  .sec-head { max-width: 680px; margin-bottom: 2rem; }
-  /* A head on two columns — the title, and what it means beside it — where
-     the section under it is as wide as the page. */
-  .sec-head.split { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: end; }
-  .sec-head.split p { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-  @media (max-width: 860px) { .sec-head.split { grid-template-columns: minmax(0, 1fr); } .sec-head.split p { grid-column: auto; grid-row: auto; margin-top: .75rem; } }
+  /* Two spaces, one larger than the other: 128 px between two sections (76 on a
+     phone), 40 and under inside one, so what belongs together is seen to. */
+  section { padding: 8rem 0 0; }
+  .sec-head { max-width: 680px; margin-bottom: 2.5rem; }
   h1, h2, h3 { font-family: var(--typeface-heading); letter-spacing: var(--heading-tracking); font-weight: var(--heading-weight); }
-  h2 { font-size: clamp(1.875rem, 4vw, 2.5rem); line-height: 1.1; margin: .5rem 0 0; }
+  h1, h2 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  h2 { font-size: clamp(1.875rem, 4vw, 2.5rem); line-height: 1.1; margin: 0; }
   .sec-head p { font-size: 1.125rem; margin: .75rem 0 0; }
   .grid { display: grid; gap: 1rem; }
   .g4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-  .more { display: inline-block; font-size: .9375rem; font-weight: 600; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 4px; }
+  .more { display: inline-block; font-size: 1rem; font-weight: 600; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 4px; }
   .more:hover { text-decoration-color: currentColor; }
 
   /* -- 1. hero: the promise on the left, the console filmed doing it on the
@@ -278,11 +276,8 @@
   @media (max-width: 900px) { .hero-in { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
   h1 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1; margin: 0; }
   h1 span { color: var(--primary); display: block; }
-  /* What it brings, in one line, before what it is: read first, so a little
-     louder than the paragraph under it. */
-  .tagline { font-size: clamp(1.0625rem, 1.9vw, 1.3125rem); line-height: 1.4; font-weight: 500; letter-spacing: -.01em; margin: 1.25rem 0 0; max-width: 34rem; }
-  .lede { font-size: clamp(.9375rem, 1.5vw, 1.0625rem); color: var(--muted-foreground); margin: .75rem 0 0; max-width: 34rem; }
-  .lede strong { color: var(--foreground); font-weight: 600; }
+  .lede { font-size: clamp(1.0625rem, 1.9vw, 1.3125rem); line-height: 1.45; margin: 1.25rem 0 0; max-width: 34rem; }
+  .lede strong { font-weight: 600; }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.5rem; }
   /* The main button copies the install command, and says so where the eye
      is: on itself. On a phone, where nobody installs, it sends the link
@@ -290,22 +285,16 @@
   .get .done-icon, .get.copied .copy-icon { display: none; }
   .get.copied .done-icon { display: block; }
   .send { display: none; }
-  .command { margin: .75rem 0 0; font: .8125rem/1.6 var(--typeface-mono); color: var(--muted-foreground); max-width: 34rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-  .command .p { color: var(--muted-foreground); user-select: none; }
-  .command code { background: none; border: 0; padding: 0; font-size: inherit; color: var(--foreground); }
-  /* Where it runs, under the command: a Windows visitor reads at once that
-     WSL is the way, and the link takes them to the three steps. */
-  .platforms { margin: .375rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
+  /* Where it runs, under the buttons: a Windows visitor reads at once that
+     WSL is the way, and the link takes them to the install. */
+  .platforms { margin: 1rem 0 0; font-size: 1rem; color: var(--muted-foreground); }
   .platforms a { color: var(--foreground); font-weight: 500; text-underline-offset: 3px; }
-  .proof-line { margin: 1rem 0 0; font-size: .875rem; color: var(--muted-foreground); max-width: 34rem; }
-  .proof-line a { color: var(--foreground); font-weight: 500; }
   @media (max-width: 640px) {
-    .get, .command { display: none; }
+    .get { display: none; }
     .send { display: inline-flex; }
     .cta .btn { flex: 1 1 auto; }
-    .tagline { margin-top: 1rem; }
+    .lede { margin-top: 1rem; }
     .cta { margin-top: 1.125rem; }
-    .proof-line { margin-top: .75rem; font-size: .8125rem; }
   }
   /* The hero's picture: the console itself, filmed by scripts/film-console.mjs,
      in the page's language when the console speaks it, else in English, the light
@@ -346,7 +335,7 @@
      Monochrome marks in currentColor, so one drawing serves light and dark;
      a brand whose rules forbid a one-colour mark, or that publishes none
      (Claude, Slack, OpenRouter), is written as its name only. -- */
-  .works-with { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+  .works-with { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
   .works-with .label { margin: 0; }
   .works-with ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1.5rem; }
   .works-with li { display: flex; }
@@ -355,7 +344,6 @@
   .works-with svg { width: 1.125rem; height: 1.125rem; flex: none; }
   .works-with .needed { align-items: center; gap: .5rem; padding-right: 1.5rem; border-right: 1px solid var(--border); }
   .works-with .needed a { color: var(--foreground); }
-  .works-with .note { margin: 0; font-size: .8125rem; color: var(--muted-foreground); flex-basis: 100%; }
   @media (max-width: 640px) {
     .works-with { margin-top: 2rem; padding-top: 1rem; gap: .625rem 1rem; }
     .works-with ul { gap: .5rem 1.125rem; }
@@ -368,19 +356,19 @@
      title, the scene of docs/mascot/scene.svg tells it without a word: a
      ticket in, the head, a pull request out (scripts/mascot.mjs draws it;
      inside, it stops moving under reduced motion). -- */
-  .loop-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; margin-bottom: 1.5rem; }
+  .loop-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; margin-bottom: 2.5rem; }
   .loop-head .sec-head { margin-bottom: 0; }
   .loop-scene { margin: 0; }
   .loop-scene img { display: block; width: 100%; height: auto; }
   .dark .loop-scene .light, html:not(.dark) .loop-scene .dark { display: none; }
   @media (max-width: 900px) { .loop-head { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; } .loop-scene { max-width: 560px; } }
-  .gestures { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  .gestures { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
   @media (max-width: 900px) { .gestures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .gestures { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }
+  @media (max-width: 560px) { .gestures { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
   .step { padding: .625rem 1rem .75rem; border-left: 2px solid var(--border); }
   .step .num { font: 600 .75rem/1 var(--typeface-mono); color: var(--muted-foreground); }
-  .step h3 { margin: .375rem 0 0; font: 600 1rem/1.3 var(--typeface-body); letter-spacing: -.01em; }
-  .step p { margin: .25rem 0 0; font-size: .9375rem; line-height: 1.5; }
+  .step h3 { margin: .5rem 0 0; font: 600 1.0625rem/1.3 var(--typeface-body); letter-spacing: -.01em; }
+  .step p { margin: .5rem 0 0; font-size: 1rem; line-height: 1.55; }
   .step p b { color: var(--foreground); font-weight: 600; }
   .step.key {
     padding-block: 1rem; border: 1px solid var(--foreground); border-left-width: 4px;
@@ -389,11 +377,10 @@
   .step.key h3 { font-size: 1.1875rem; }
   .step.key a { font-weight: 500; }
 
-  /* -- 3. the proof, right under the loop: no box, the number carries the
+  /* -- 4. the proof, under the four kinds of task: no box, the number carries the
      section, counted on the repository rather than written from memory. The
      line under it is that count drawn: Ponos's share of all the pull requests,
      from the two numbers the build writes on it. -- */
-  #handmade, #handmade + section { padding-top: 4.5rem; }
   .proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem 4rem; align-items: center; }
   @media (max-width: 760px) { .proof { grid-template-columns: minmax(0, 1fr); } }
   .proof-figure { display: grid; justify-items: start; }
@@ -401,20 +388,17 @@
   .proof-share { justify-self: stretch; height: .375rem; margin: 1.25rem 0 .75rem; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 16%, var(--background)); overflow: hidden; }
   .proof-share::before { content: ""; display: block; height: 100%; width: calc(var(--ponos) / var(--total) * 100%); background: var(--primary); }
   .proof-figure span:not(.proof-share) { font-size: 1rem; font-weight: 500; }
-  .proof p { margin: .75rem 0 0; font-size: 1.125rem; max-width: 40rem; }
-  .proof p b { font-weight: 700; }
-  .proof .foot-note { font-size: .9375rem; color: var(--muted-foreground); }
+  .proof p { margin: 1rem 0 0; font-size: 1.125rem; max-width: 40rem; }
+  .proof .foot-note { font-size: 1rem; color: var(--muted-foreground); }
 
-  /* -- 4. what it does: one card per type of ticket, an example ticket in each -- */
+  /* -- 3. what it does: one card per type of ticket, an example ticket in each -- */
   .task { gap: 1rem; }
   .task .card-title { font-size: 1.125rem; }
   .task .ask {
     margin: 0 1.5rem; border: 1px solid var(--border); border-radius: var(--radius);
-    padding: .5rem .75rem; background: var(--background); font-size: .8125rem; font-weight: 600; line-height: 1.45;
+    padding: .75rem; background: var(--background); font-size: 1rem; font-weight: 600; line-height: 1.45;
   }
-  .task .ask small { display: block; font: 400 .6875rem/1.5 var(--typeface-mono); color: var(--muted-foreground); margin-bottom: .125rem; }
-  .task p { margin: 0; font-size: .9375rem; }
-  .task p b { font-weight: 700; }
+  .task .ask small { display: block; font: 400 .75rem/1.5 var(--typeface-mono); color: var(--muted-foreground); margin-bottom: .25rem; }
   .task .more { margin-top: auto; align-self: flex-start; }
 
   /* A window around a capture: on the light page, a bar and an edge a shade
@@ -439,28 +423,26 @@
   .play { padding: 0; }
   .play svg { width: 1.375rem; height: 1.375rem; }
 
-  /* -- 5. the console: its capture a little wider than the page's column -- */
+  /* -- 2. the console: its capture a little wider than the page's column -- */
   .shots { margin: 0; width: min(100vw - 40px, 1240px); position: relative; left: 50%; translate: -50%; }
   .shots-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
   .shots-bar .tabs-list { max-width: 100%; overflow-x: auto; }
   .shot { border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; box-shadow: 0 24px 60px -30px rgb(0 0 0 / .45); background: var(--card); }
   .shot img { display: block; width: 100%; height: auto; }
   .dark .shot .light, html:not(.dark) .shot .dark { display: none; }
-  .shots figcaption { font-size: .9375rem; margin-top: .875rem; }
+  .shots figcaption { font-size: 1rem; margin-top: 1rem; }
 
-  /* -- 6. what it costs: three figures, large -- */
+  /* -- 5. what it costs: three figures, large -- */
   .prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; }
   @media (max-width: 860px) { .prices { grid-template-columns: minmax(0, 1fr); } }
   .price { border-top: 2px solid var(--foreground); padding-top: 1rem; }
   .price .figure { display: block; font: var(--heading-weight) clamp(2.75rem, 6vw, 4rem)/1 var(--typeface-heading); letter-spacing: var(--heading-tracking); }
-  .price h3 { margin: .75rem 0 0; font: 600 1.0625rem/1.3 var(--typeface-body); display: flex; align-items: center; gap: .5rem; }
-  .price p { margin: .375rem 0 0; font-size: .9375rem; }
-  .price-links { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 2rem 0 0; }
+  .price p { margin: .75rem 0 0; font-size: 1rem; }
+  .price-links { margin: 2rem 0 0; }
 
-  /* -- 7. install: the page's last action, in one panel as wide as the column,
+  /* -- 6. install: the page's last action, in one panel as wide as the column,
      the command the loudest thing in it. On a narrower screen Copy goes under
      the command, without its prompt: beside it, the command would be cut. -- */
-  #install { padding-top: 4.5rem; }
   .install-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 3rem; }
   .install {
     display: flex; align-items: center; gap: 1rem; padding: .75rem .75rem .75rem 1.5rem;
@@ -476,14 +458,12 @@
     .install code { flex: 1 1 100%; }
     .install .btn { width: 100%; }
   }
-  .install-source { margin: .625rem 0 0; font-size: .875rem; }
-  .install-more { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2rem; font-size: .9375rem; }
-  .install-more li { border-top: 1px solid var(--border); padding: .875rem 0 0; scroll-margin-top: 76px; }
-  @media (max-width: 860px) { .install-more { grid-template-columns: minmax(0, 1fr); gap: .875rem; } }
-  /* The questions and, beside them, the letter for whoever is not ready. */
-  .end { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; margin-top: 3rem; }
-  @media (max-width: 900px) { .end { grid-template-columns: minmax(0, 1fr); } }
-  .closing > h3 { margin: 0 0 .75rem; font-size: 1.5rem; }
+  .install-needs { margin: 1.5rem 0 0; }
+  .install-more { margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+  .install-more span { scroll-margin-top: 76px; }
+  /* The questions, then the letter for whoever is not ready: each its own group. */
+  .end { margin-top: 8rem; }
+  .closing > h3 { margin: 0 0 1.5rem; font-size: 1.5rem; }
 
   /* -- faq: shadcn's accordion, on <details> so it opens without a script -- */
   .faq { padding: 0 1.25rem; gap: 0; }
@@ -499,7 +479,7 @@
   .faq summary svg { width: 1rem; height: 1rem; flex: none; color: var(--muted-foreground); transition: transform .2s; }
   .faq details[open] summary svg { transform: rotate(180deg); }
   @media (prefers-reduced-motion: reduce) { .faq summary svg { transition: none; } }
-  .faq-body { padding-bottom: 1.25rem; color: var(--muted-foreground); font-size: .9375rem; }
+  .faq-body { padding-bottom: 1.25rem; color: var(--muted-foreground); font-size: 1rem; }
   .faq-body p { margin: 0 0 .75rem; }
   .faq-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   .faq-body ul, .faq-body ol { margin: 0; padding-left: 1.25rem; }
@@ -507,24 +487,25 @@
   .faq-body li b { color: var(--foreground); }
 
   /* -- the newsletter, at the bottom: for whoever is not ready to install yet.
-     One field and a button, the feed and the community in a line under it. -- */
+     One line, the words and the field. -- */
   .newsletter {
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card);
+    margin-top: 4rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 3rem; align-items: center;
+    padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card);
   }
+  @media (max-width: 760px) { .newsletter { grid-template-columns: minmax(0, 1fr); } }
   .newsletter h2 { font-size: 1.5rem; line-height: 1.25; margin: 0; }
-  .newsletter-text p { margin: .5rem 0 0; color: var(--muted-foreground); }
+  .newsletter-text p { margin: .25rem 0 0; color: var(--muted-foreground); }
   .newsletter-form { display: flex; gap: .5rem; }
   .newsletter-form input {
     flex: 1; min-width: 0; height: 2.5rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius);
-    background: var(--background); color: var(--foreground); font: inherit; font-size: .9375rem;
+    background: var(--background); color: var(--foreground); font: inherit; font-size: 1rem;
   }
   .newsletter-form input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent); }
   .newsletter-form button:disabled { opacity: .6; cursor: progress; }
-  .newsletter-status { margin: .5rem 0 0; font-size: .875rem; font-weight: 500; }
+  .newsletter-status { margin: .5rem 0 0; font-size: 1rem; font-weight: 500; }
   .newsletter-status:empty { display: none; }
-  .newsletter-more { margin: .75rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
 
-  footer { margin-top: 3.5rem; border-top: 1px solid var(--border); padding: 2rem 0 3rem; background: var(--card); }
+  footer { margin-top: 8rem; border-top: 1px solid var(--border); padding: 2rem 0 3rem; background: var(--card); }
   .foot { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; font-size: .875rem; color: var(--muted-foreground); }
   .foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
   .foot a { text-decoration: none; }
@@ -532,13 +513,10 @@
 
   ponos-robot { display: inline-block; aspect-ratio: 1; vertical-align: middle; }
   @media (max-width: 640px) {
-    section { padding-top: 2.75rem; }
+    section { padding-top: 4.75rem; }
     .hero { padding-top: 1rem; }
-    #handmade, #handmade + section, #install { padding-top: 3.5rem; }
-    .end { margin-top: 2.75rem; }
-    /* The example ticket says again what the card's title and text say: the
-       phone does without it. */
-    .task .ask { display: none; }
+    .end, footer { margin-top: 4.75rem; }
+    .newsletter { margin-top: 3rem; }
     .task { padding-block: 1rem; gap: .625rem; }
     .prices { gap: 1.5rem; }
   }
@@ -552,19 +530,19 @@
     .newsletter-form input { flex: none; height: 2.75rem; font-size: 1rem; }
     .btn-icon { width: 2.75rem; }
     .brand { min-height: 2.75rem; }
-    .label, .badge, .step .num, .proof-line, .works-with .note, pre, .install { font-size: .875rem; }
+    .label, .badge, .step .num, pre, .install { font-size: .875rem; }
     :not(pre) > code { font-size: max(.85em, .875rem); }
     .badge { height: auto; }
+    .task .ask small { font-size: .875rem; }
     .install code { white-space: normal; }
     pre { min-height: 3.25rem; }
     .works-with a { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; }
     .more { display: inline-flex; align-items: center; min-height: 2.75rem; }
-    .price-links { flex-direction: column; align-items: flex-start; gap: .5rem; }
-    .install-more a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    .install-more { flex-direction: column; }
     .window-bar { height: 2.75rem; padding-right: 0; }
     .window-bar .btn { width: 2.75rem; height: 2.75rem; }
     .tabs-list { height: auto; flex-wrap: wrap; gap: .5rem; padding: 0; background: none; }
-    .tabs-trigger { flex: 1 1 auto; height: 2.75rem; border-color: var(--border); }
+    .tabs-trigger { flex: 1 1 40%; height: 2.75rem; border-color: var(--border); }
     .tabs-trigger[aria-selected="true"] { background: var(--muted); }
     .foot nav a { display: flex; align-items: center; min-height: 2.75rem; }
     /* Two columns: in one, the footer alone was three screens of the phone. */
@@ -589,8 +567,7 @@
   <div class="wrap hero-in">
     <div class="hero-text">
       <h1>{{Write the ticket. <span>It comes back done.</span>}}</h1>
-      <p class="tagline">{{Your backlog moves while you do something else. Nothing ships without your yes.}}</p>
-      <p class="lede">{{Ponos runs <strong>Claude Code</strong> on your machine, ticket by ticket, from a board of its own — a pull request, a text, an action or a post comes back to you, even on your phone.}}</p>
+      <p class="lede">{{Ponos runs <strong>Claude Code</strong> on your machine, ticket by ticket, and nothing ships without your yes.}}</p>
       <div class="cta">
         <button class="btn btn-primary btn-lg get" id="copy-install" type="button" data-done="{{Copied — paste it in a terminal}}">
           <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -602,15 +579,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
           {{Send me the link}}
         </a>
-        <a class="btn btn-outline btn-lg" href="#loop" data-umami-event="see-in-action" data-umami-event-place="hero">
+        <a class="btn btn-outline btn-lg" href="#console" data-umami-event="see-in-action" data-umami-event-place="hero">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.9-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
           {{See it in action}}
         </a>
       </div>
-      <p class="command"><span class="p" aria-hidden="true">$</span> <code id="install-cmd">curl -LsSf https://the-ponos.app/install | sh</code></p>
+      <code id="install-cmd" hidden>curl -LsSf https://the-ponos.app/install | sh</code>
       <p class="sent sr-only" id="install-said" role="status"></p>
-      <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>)</p>
-      <p class="proof-line">{{<a href="#handmade"><data data-pr="ponos"></data> of <data data-pr="total"></data> pull requests opened by Ponos</a> · MIT · runs on your machine · <a href="safety/">What protects your code</a>}}</p>
+      <p class="platforms">Linux · macOS · Windows (<a href="#windows">WSL</a>) · MIT</p>
     </div>
     <figure class="hero-film" id="hero-figure" data-state="success">
       <div class="window console-film" id="loop-film">
@@ -649,7 +625,42 @@
       <li><a href="product/tailscale/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-9 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm0-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6-6a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 24a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm18 .5a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm9-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-3 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 5.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Tailscale</a></li>
       <li><a href="product/mcp/">Claude · MCP</a></li>
     </ul>
-    <p class="note">{{Only Claude Code is required; everything else is optional.}}</p>
+  </div>
+</section>
+
+<section id="console">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>{{A board of its own for Claude Code.}}</h2>
+      <p>{{You write the ticket in the console, on your machine, and watch its session live.}}</p>
+    </div>
+    <figure class="shots">
+      <div class="shots-bar">
+        <div class="tabs-list" role="tablist" aria-label="{{Pages of the console}}">
+          <button class="tabs-trigger" role="tab" type="button" id="tab-board" aria-controls="shot-board" aria-selected="true">{{Board}}</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-ticket" aria-controls="shot-ticket" aria-selected="false" tabindex="-1">{{A ticket}}</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-conversations" aria-controls="shot-conversations" aria-selected="false" tabindex="-1">{{(tab) Conversations}}</button>
+          <button class="tabs-trigger" role="tab" type="button" id="tab-costs" aria-controls="shot-costs" aria-selected="false" tabindex="-1">{{(tab) Costs}}</button>
+        </div>
+      </div>
+      <div class="shot" role="tabpanel" id="shot-board" aria-labelledby="tab-board">
+        <img class="light" src="console/board-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in light: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
+        <img class="dark" src="console/board-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in dark: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-ticket" aria-labelledby="tab-ticket" hidden>
+        <img class="light" src="console/ticket-light.webp" width="1440" height="900" loading="lazy" alt="{{A ticket in the console, in light: in review, its project, type and priority, its pull request with what it cost and how long it took, the checks on GitHub, and its brief.}}">
+        <img class="dark" src="console/ticket-dark.webp" width="1440" height="900" loading="lazy" alt="{{A ticket in the console, in dark: in review, its project, type and priority, its pull request with what it cost and how long it took, the checks on GitHub, and its brief.}}">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-conversations" aria-labelledby="tab-conversations" hidden>
+        <img class="light" src="console/conversations-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's conversations in light: two side by side, one opening on its suggestions, the other having written a ticket, shown as a card under the answer.}}">
+        <img class="dark" src="console/conversations-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's conversations in dark: two side by side, one opening on its suggestions, the other having written a ticket, shown as a card under the answer.}}">
+      </div>
+      <div class="shot" role="tabpanel" id="shot-costs" aria-labelledby="tab-costs" hidden>
+        <img class="light" src="console/costs-light.webp" width="1440" height="1100" loading="lazy" alt="{{The console in light, on a demonstration board: what was spent since the start and over the week, the spending per day on the chart, and the list of tickets in review or done, each with its cost and how long it took.}}">
+        <img class="dark" src="console/costs-dark.webp" width="1440" height="1100" loading="lazy" alt="{{The console in dark, on a demonstration board: what was spent since the start and over the week, the spending per day on the chart, and the list of tickets in review or done, each with its cost and how long it took.}}">
+      </div>
+      <figcaption>{{On a demonstration board. <a href="docs/console/#the-web-console">Everything it does →</a>}}</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -657,9 +668,7 @@
   <div class="wrap">
     <div class="loop-head">
       <div class="sec-head">
-        <span class="label">{{How it works}}</span>
         <h2>{{The whole loop, in four gestures.}}</h2>
-        <p>{{Two of them are yours, and each takes a few seconds. The two in between are Ponos’s.}}</p>
       </div>
       <figure class="loop-scene">
         <img class="light" src="mascot/scene.svg?v=lcd" width="1060" height="400" loading="lazy" alt="{{Ponos, the robot's head, between a ticket and the pull request it hands back: its diff, and three checks turning green.}}">
@@ -670,24 +679,54 @@
       <li class="step">
         <span class="num">{{01 · you}}</span>
         <h3>{{You write the ticket}}</h3>
-        <p>{{What you would tell a colleague, on your board — then you move it to <em>Ready</em>. A ticket nobody typed is classified first, and a doubt sends it back to you.}}</p>
+        <p>{{What you would tell a colleague, then you move it to <em>Ready</em>.}}</p>
       </li>
       <li class="step">
         <span class="num">02 · Ponos</span>
         <h3>{{Ponos does it}}</h3>
-        <p>{{While you do something else, on your machine: a pull request on its own disposable worktree, a text written into the ticket, an action carried out.}}</p>
+        <p>{{On your machine, while you do something else.}}</p>
       </li>
       <li class="step key">
         <span class="num">{{03 · you}}</span>
         <h3>{{You decide}}</h3>
-        <p>{{The result reaches you — in the console, or on your phone, where <em>oui</em> is a whole answer. <b>Nothing ships until you press <em>Validate</em>.</b> <em>Run again</em>, with a note, and he picks it up. <a href="safety/">What protects your code →</a>}}</p>
+        <p>{{<b>Nothing ships until you press <em>Validate</em>.</b> Or <em>Run again</em>, with a note. <a href="safety/">What protects your code →</a>}}</p>
       </li>
       <li class="step">
         <span class="num">04 · Ponos</span>
         <h3>{{He delivers}}</h3>
-        <p>{{The pull request is merged, the post is published — and only then is it <em>Done</em>. Changed your mind? <em>Cancelled</em> files it away.}}</p>
+        <p>{{The pull request merged, the post published: it is <em>Done</em>.}}</p>
       </li>
     </ol>
+  </div>
+</section>
+
+<section id="tasks">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>{{Not only code. Four kinds of task.}}</h2>
+    </div>
+    <div class="grid g4">
+      <article class="card task code">
+        <div class="card-header"><span class="badge">{{Code}}</span><h3 class="card-title">{{A pull request.}}</h3></div>
+        <div class="ask">{{<small>ticket</small>Console: limit the Done column}}</div>
+        <a class="more" href="use-cases/code/">{{A code ticket, start to end →}}</a>
+      </article>
+      <article class="card task writing">
+        <div class="card-header"><span class="badge">{{Writing}}</span><h3 class="card-title">{{A text, in the ticket.}}</h3></div>
+        <div class="ask">{{<small>ticket</small>Draft the October newsletter}}</div>
+        <a class="more" href="use-cases/writing/">{{A newsletter, written in the ticket →}}</a>
+      </article>
+      <article class="card task action">
+        <div class="card-header"><span class="badge">{{External action}}</span><h3 class="card-title">{{Done, and logged.}}</h3></div>
+        <div class="ask">{{<small>ticket</small>Add the DNS records for the new domain}}</div>
+        <a class="more" href="use-cases/external-action/">{{DNS records, with their log →}}</a>
+      </article>
+      <article class="card task publication">
+        <div class="card-header"><span class="badge">{{Publication}}</span><h3 class="card-title">{{Prepared, then published.}}</h3></div>
+        <div class="ask">{{<small>ticket</small>Post the 1.2 release on LinkedIn}}</div>
+        <a class="more" href="use-cases/publication/">{{A LinkedIn post, start to end →}}</a>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -699,155 +738,49 @@
       <span>{{of the repository’s <data data-pr="total"></data> pull requests}}</span>
     </div>
     <div>
-      <span class="label">{{The proof}}</span>
       <h2>{{Made by Ponos himself.}}</h2>
-      <p>{{Of the <data data-pr="total"></data> pull requests in Ponos’s repository, <b><data data-pr="ponos"></data> were opened by Ponos</b>, from tickets on its own board — this page included. A developer writes the tickets and says yes; the releases are cut the same way.}}</p>
-      <p class="foot-note">{{Counted on <time data-pr="counted"></time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">The pull requests, on GitHub →</a> · A Hermez product, <a href="https://hermez.dev" target="_blank" rel="noopener">hermez.dev</a>}}</p>
+      <p>{{Ponos opened them from tickets on its own board, this page included.}}</p>
+      <p class="foot-note">{{Counted on <time data-pr="counted"></time>. <a href="https://github.com/hermez-agency/ponos/pulls?q=is%3Apr">The pull requests, on GitHub →</a>}}</p>
     </div>
-  </div>
-</section>
-
-<section id="tasks">
-  <div class="wrap">
-    <div class="sec-head split">
-      <span class="label">{{What it does}}</span>
-      <h2>{{Not only code. Four kinds of task.}}</h2>
-      <p>{{The ticket’s type decides the road — pick it, or let a small model read the ticket and choose.}}</p>
-    </div>
-    <div class="grid g4">
-      <article class="card task code">
-        <div class="card-header"><span class="badge">{{Code}}</span><h3 class="card-title">{{A pull request.}}</h3></div>
-        <div class="ask">{{<small>ticket</small>Console: limit the Done column}}</div>
-        <p>{{Its own branch, on a disposable worktree; the tests run. <b>Merged when you validate.</b>}}</p>
-        <a class="more" href="use-cases/code/">{{A code ticket, start to end →}}</a>
-      </article>
-      <article class="card task writing">
-        <div class="card-header"><span class="badge">{{Writing}}</span><h3 class="card-title">{{A text, in the ticket.}}</h3></div>
-        <div class="ask">{{<small>ticket</small>Draft the October newsletter}}</div>
-        <p>{{Release notes, a brief, a summary: written into the ticket, ready to copy. <b>No repository needed.</b>}}</p>
-        <a class="more" href="use-cases/writing/">{{A newsletter, written in the ticket →}}</a>
-      </article>
-      <article class="card task action">
-        <div class="card-header"><span class="badge">{{External action}}</span><h3 class="card-title">{{Done, and logged.}}</h3></div>
-        <div class="ask">{{<small>ticket</small>Add the DNS records for the new domain}}</div>
-        <p>{{In the browser or a service’s settings, with <b>every change logged</b> — before, after, what was checked. It stops at its first doubt.}}</p>
-        <a class="more" href="use-cases/external-action/">{{DNS records, with their log →}}</a>
-      </article>
-      <article class="card task publication">
-        <div class="card-header"><span class="badge">{{Publication}}</span><h3 class="card-title">{{Prepared, then published.}}</h3></div>
-        <div class="ask">{{<small>ticket</small>Post the 1.2 release on LinkedIn}}</div>
-        <p>{{A post, a site put online, a message sent: prepared and shown to you first. <b>Published once you say yes.</b>}}</p>
-        <a class="more" href="use-cases/publication/">{{A LinkedIn post, after your yes →}}</a>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="console">
-  <div class="wrap">
-    <div class="sec-head split">
-      <span class="label">{{The console}}</span>
-      <h2>{{A board of its own for Claude Code.}}</h2>
-      <p>{{Ponos needs nobody else’s board. The console, on <code>127.0.0.1</code>, is where you write a ticket, drag it to <em>Ready</em> and watch its session live; the tickets are in <code>ponos.db</code>, on your machine.}}</p>
-    </div>
-    <figure class="shots">
-      <div class="shots-bar">
-        <div class="tabs-list" role="tablist" aria-label="{{Pages of the console}}">
-          <button class="tabs-trigger" role="tab" type="button" id="tab-board" aria-controls="shot-board" aria-selected="true">{{Board}}</button>
-          <button class="tabs-trigger" role="tab" type="button" id="tab-conversations" aria-controls="shot-conversations" aria-selected="false" tabindex="-1">{{(tab) Conversations}}</button>
-          <button class="tabs-trigger" role="tab" type="button" id="tab-ticket" aria-controls="shot-ticket" aria-selected="false" tabindex="-1">{{A ticket}}</button>
-          <button class="tabs-trigger" role="tab" type="button" id="tab-statistics" aria-controls="shot-statistics" aria-selected="false" tabindex="-1">{{Statistics}}</button>
-          <button class="tabs-trigger" role="tab" type="button" id="tab-ideas" aria-controls="shot-ideas" aria-selected="false" tabindex="-1">{{(tab) Ideas}}</button>
-          <button class="tabs-trigger" role="tab" type="button" id="tab-goals" aria-controls="shot-goals" aria-selected="false" tabindex="-1">{{(tab) Goals}}</button>
-          <button class="tabs-trigger" role="tab" type="button" id="tab-schedules" aria-controls="shot-schedules" aria-selected="false" tabindex="-1">{{Schedules}}</button>
-          <button class="tabs-trigger" role="tab" type="button" id="tab-costs" aria-controls="shot-costs" aria-selected="false" tabindex="-1">{{(tab) Costs}}</button>
-        </div>
-        <span class="badge">{{in English or French · light or dark}}</span>
-      </div>
-      <div class="shot" role="tabpanel" id="shot-board" aria-labelledby="tab-board">
-        <img class="light" src="console/board-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in light: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
-        <img class="dark" src="console/board-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's board in dark: columns Ready, In progress and Blocked, a card per ticket with its next action, its type and its project, and Ponos saying what he is editing on the tickets in progress.}}">
-      </div>
-      <div class="shot" role="tabpanel" id="shot-conversations" aria-labelledby="tab-conversations" hidden>
-        <img class="light" src="console/conversations-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's conversations in light: two side by side, one opening on its suggestions, the other having written a ticket, shown as a card under the answer.}}">
-        <img class="dark" src="console/conversations-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's conversations in dark: two side by side, one opening on its suggestions, the other having written a ticket, shown as a card under the answer.}}">
-      </div>
-      <div class="shot" role="tabpanel" id="shot-ticket" aria-labelledby="tab-ticket" hidden>
-        <img class="light" src="console/ticket-light.webp" width="1440" height="900" loading="lazy" alt="{{A ticket in the console, in light: in review, its project, type and priority, its pull request with what it cost and how long it took, the checks on GitHub, and its brief.}}">
-        <img class="dark" src="console/ticket-dark.webp" width="1440" height="900" loading="lazy" alt="{{A ticket in the console, in dark: in review, its project, type and priority, its pull request with what it cost and how long it took, the checks on GitHub, and its brief.}}">
-      </div>
-      <div class="shot" role="tabpanel" id="shot-statistics" aria-labelledby="tab-statistics" hidden>
-        <img class="light" src="console/statistics-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's statistics in light: tickets open, closed and created over a week, what was spent, a chart per day, the tickets created by type and by project.}}">
-        <img class="dark" src="console/statistics-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's statistics in dark: tickets open, closed and created over a week, what was spent, a chart per day, the tickets created by type and by project.}}">
-      </div>
-      <div class="shot" role="tabpanel" id="shot-ideas" aria-labelledby="tab-ideas" hidden>
-        <img class="light" src="console/ideas-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's ideas in light: cards proposed by Ponos, each with its relevance score, its category, and a button to turn it into a ticket or create the project.}}">
-        <img class="dark" src="console/ideas-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's ideas in dark: cards proposed by Ponos, each with its relevance score, its category, and a button to turn it into a ticket or create the project.}}">
-      </div>
-      <div class="shot" role="tabpanel" id="shot-goals" aria-labelledby="tab-goals" hidden>
-        <img class="light" src="console/goals-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's goals in light: one card per goal, with its due date, a late one marked Late, and how many of its tickets are done over a bar.}}">
-        <img class="dark" src="console/goals-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's goals in dark: one card per goal, with its due date, a late one marked Late, and how many of its tickets are done over a bar.}}">
-      </div>
-      <div class="shot" role="tabpanel" id="shot-schedules" aria-labelledby="tab-schedules" hidden>
-        <img class="light" src="console/schedules-light.webp" width="1440" height="900" loading="lazy" alt="{{The console's schedules in light: a month's calendar of the recurring tickets, the passes already made and the ones to come.}}">
-        <img class="dark" src="console/schedules-dark.webp" width="1440" height="900" loading="lazy" alt="{{The console's schedules in dark: a month's calendar of the recurring tickets, the passes already made and the ones to come.}}">
-      </div>
-      <div class="shot" role="tabpanel" id="shot-costs" aria-labelledby="tab-costs" hidden>
-        <img class="light" src="console/costs-light.webp" width="1440" height="1100" loading="lazy" alt="{{The console in light, on a demonstration board: what was spent since the start and over the week, the spending per day on the chart, and the list of tickets in review or done, each with its cost and how long it took.}}">
-        <img class="dark" src="console/costs-dark.webp" width="1440" height="1100" loading="lazy" alt="{{The console in dark, on a demonstration board: what was spent since the start and over the week, the spending per day on the chart, and the list of tickets in review or done, each with its cost and how long it took.}}">
-      </div>
-      <figcaption>{{The current console, on a demonstration board. <code>ponos service run</code> — the installer already starts it. <a href="docs/console/#the-web-console">Everything it does →</a>}}</figcaption>
-    </figure>
   </div>
 </section>
 
 <section id="cost">
   <div class="wrap">
-    <div class="sec-head split">
-      <span class="label">{{What it costs}}</span>
+    <div class="sec-head">
       <h2>{{Ponos is free. Claude is your bill, and you see it.}}</h2>
-      <p>{{The sessions run on your own Claude account — a Pro or Max subscription, an Anthropic API key, or OpenRouter — and they bill you directly. Ponos adds nothing to it.}}</p>
     </div>
     <div class="prices">
       <div class="price">
         <b class="figure">{{$0}}</b>
-        <h3>{{Ponos: free <span class="badge">MIT</span>}}</h3>
-        <p>{{Open source under the <a href="https://github.com/hermez-agency/ponos/blob/main/LICENSE">MIT licence</a>, on your machine. <b>No paid plan, no account with us, no usage resold</b>: Ponos never stands between you and Anthropic, and takes nothing on what you spend.}}</p>
+        <p>{{Ponos, under the MIT licence. Claude bills you directly.}}</p>
       </div>
       <div class="price">
         <b class="figure">{{95%}}</b>
-        <h3>{{A limit you set}}</h3>
-        <p>{{Ponos reads your real usage — the two windows Claude Code’s own <code>/usage</code> shows — and starts nothing past the line you set: <b>95 % by default</b>, so the terminal you open still has some left. With a key, a daily and a per-ticket limit in dollars.}}</p>
+        <p>{{Past this share of your usage, nothing starts. You set it.}}</p>
       </div>
       <div class="price">
         <b class="figure">{{$1.48}}</b>
-        <h3>{{What a ticket costs us}}</h3>
-        <p>{{<b>$1.48</b> at the median, and 8 tickets in 10 between $0.33 and $8.23 — the 2,095 tickets of Ponos’s own board from 5 October to 16 December 2026, most of them code. That is the cost each session reported, at API prices: on a subscription, what the same sessions would have cost with a key, not what was charged.}}</p>
+        <p>{{The median of our tickets, at API prices.}}</p>
       </div>
     </div>
-    <p class="price-links"><a class="more" href="docs/credits/#stopping-before-the-wall">{{Credits and limits →}}</a> <a class="more" href="https://github.com/hermez-agency/ponos/blob/main/scripts/ticket_costs.py">{{The same figure from your ponos.db →}}</a></p>
+    <p class="price-links"><a class="more" href="help/what-does-ponos-cost/">{{How it is counted →}}</a></p>
   </div>
 </section>
 
 <section id="install">
   <div class="wrap">
     <div class="install-panel">
-      <div class="sec-head split">
-        <span class="label">{{Installation}}</span>
+      <div class="sec-head">
         <h2>{{One command.}}</h2>
-        <p>{{It checks what your machine has, says what is missing and how to install it, starts Ponos and opens its console in your browser. Everything after that happens there.}}</p>
       </div>
       <div class="install">
         <span class="p" aria-hidden="true">$</span>
         <code>curl -LsSf https://the-ponos.app/install | sh</code>
         <button class="btn btn-primary btn-lg" type="button" aria-label="{{Copy the install command}}">{{Copy}}</button>
       </div>
-      <p class="install-source">{{The short address fetches <a href="https://github.com/hermez-agency/ponos/blob/main/install.sh">install.sh</a> from the repository and runs it — read it first if you like.}}</p>
-      <ul class="install-more">
-        <li>{{It needs <code>python3</code> ≥ 3.11, <code>git</code> and <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>, which the installer offers to install. <code>gh</code> is optional.}}</li>
-        <li id="windows">{{On Windows, through WSL: the same command. <a href="docs/installation/#on-windows-through-wsl">The three steps →</a>}}</li>
-        <li id="server">{{On a server, with Dokploy or Docker. <a href="product/dokploy/">Ponos on a server →</a>}}</li>
-      </ul>
+      <p class="install-needs">{{It needs <code>python3</code> ≥ 3.11, <code>git</code> and <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>, which the installer offers to install.}}</p>
+      <p class="install-more"><span id="windows">{{On Windows, <a href="docs/installation/#on-windows-through-wsl">through WSL →</a>}}</span> <span id="server">{{On a server, <a href="product/dokploy/">with Dokploy or Docker →</a>}}</span></p>
     </div>
   </div>
 
@@ -900,8 +833,8 @@
     </div>
     <div class="newsletter" id="newsletter">
       <div class="newsletter-text">
-        <h2 id="newsletter-title">{{Not ready to install? Stay in the loop}}</h2>
-        <p>{{One short email when Ponos changes in a way worth knowing — a few a year, nothing else. You confirm it by email, and every letter has its unsubscribe link.}}</p>
+        <h2 id="newsletter-title">{{Stay in the loop}}</h2>
+        <p>{{A few emails a year. <a href="privacy/#newsletter">What we do with your address</a>.}}</p>
       </div>
       <div class="newsletter-act">
         <form class="newsletter-form" method="post" action="{{=newsletter}}" aria-labelledby="newsletter-title" data-place="home" data-sending="{{Sending…}}" data-ok="{{Almost there: open the email we just sent you and confirm.}}" data-error="{{That did not go through. Try again in a moment, or write to contact@hermez.dev.}}">
@@ -912,7 +845,6 @@
           <button class="btn btn-primary btn-lg" type="submit">{{Subscribe}}</button>
         </form>
         <p class="newsletter-status" role="status" aria-live="polite"></p>
-        <p class="newsletter-more">{{Or follow the blog's <a href="blog/feed.xml">Atom feed</a>, and talk with us on <a href="https://github.com/hermez-agency/ponos/discussions" data-umami-event="community" data-umami-event-place="newsletter">GitHub Discussions</a>. <a href="privacy/#newsletter">What we do with your address</a>.}}</p>
       </div>
     </div>
   </div>
